@@ -63,24 +63,28 @@ function ensureTask4RadioDialStyles() {
 
 // Генератор персональных параметров уравнения обмена MV = PY для каждого из 81 студента
 function getStudentQTMDataMC2(studentIdx) {
-    const M0 = 400 + ((studentIdx % 7) * 50);
-    const V = 10 + ((studentIdx % 8) * 2);
+    const effectiveIdx = typeof getEffectiveVariantSeedMC2 === 'function'
+        ? getEffectiveVariantSeedMC2(studentIdx)
+        : studentIdx;
+
+    const M0 = 400 + ((effectiveIdx % 7) * 50);
+    const V = 10 + ((effectiveIdx % 8) * 2);
 
     const p0Options = [1.5, 2.0, 2.5];
-    const P0 = p0Options[studentIdx % 3];
+    const P0 = p0Options[effectiveIdx % 3];
 
     let cleanM0 = M0;
     if (P0 === 1.5 && (cleanM0 * V) % 3 !== 0) {
-        cleanM0 = 450 + ((studentIdx % 3) * 150);
+        cleanM0 = 450 + ((effectiveIdx % 3) * 150);
     }
     const cleanNomGDP0 = cleanM0 * V;
     const Y0 = Number((cleanNomGDP0 / P0).toFixed(2));
 
     const growthOptions = [4, 5, 6, 8, 10];
-    const gY = growthOptions[studentIdx % growthOptions.length];
+    const gY = growthOptions[effectiveIdx % growthOptions.length];
 
     const inflationOptions = [5, 10];
-    const piTarget = inflationOptions[(studentIdx + 1) % inflationOptions.length];
+    const piTarget = inflationOptions[(effectiveIdx + 1) % inflationOptions.length];
 
     const Y1 = Number((Y0 * (1 + gY / 100)).toFixed(2));
     const nomGDP1_constM = cleanNomGDP0;
@@ -307,9 +311,6 @@ function renderTask4MC2(studentIdx, lang) {
                             <span class="text-[11px] font-mono font-bold uppercase text-slate-600">
                                 ${isEn ? 'Aggregate Demand Curve: Y = (M × V) / P' : 'Кривая совокупного спроса: Y = (M × V) / P'}
                             </span>
-                            <span id="t4-graph-badge" class="text-xs font-mono font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 px-2 py-0.5 rounded">
-                                E (Y = ${st.sliderY}, P = ${d.P0.toFixed(2)})
-                            </span>
                         </div>
                         <div class="w-full h-[460px] relative">
                             <canvas id="mc2QTMCanvas"></canvas>
@@ -426,8 +427,6 @@ function updateTask4Chart() {
     const basePY = d.M0 * V;
     const curPY = curM * V;
     const curP = curPY / curY;
-
-    document.getElementById('t4-graph-badge').innerText = `E (Y = ${curY}, P = ${curP.toFixed(2)})`;
 
     const maxAxisX = Math.max(12000, Math.ceil((curY * 1.25) / 1000) * 1000);
     const maxAxisY = Math.max(4.0, Math.ceil((curP * 1.3) * 2) / 2);
