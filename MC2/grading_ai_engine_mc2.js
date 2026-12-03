@@ -38,6 +38,47 @@ function getFormattedAlmatyTimestampMC2() {
     }
 }
 
+// Полный сброс таймера, счётчиков нарушений и локальных состояний при каждом входе
+function hardResetOnExamStartMC2(minutes) {
+    const mins = (typeof minutes === 'number' && minutes > 0)
+        ? minutes
+        : (typeof window.MC2_EXAM_MINUTES === 'number' && window.MC2_EXAM_MINUTES > 0 ? window.MC2_EXAM_MINUTES : 75);
+
+    if (typeof timerInterval !== 'undefined' && timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+    if (typeof timerSeconds !== 'undefined') {
+        timerSeconds = mins * 60;
+    }
+    const timerEl = document.getElementById('exam-timer');
+    if (timerEl) {
+        timerEl.innerText = `${String(mins).padStart(2, '0')}:00`;
+        timerEl.classList.remove('text-rose-500', 'animate-pulse');
+    }
+
+    if (typeof antiCheatStrikes !== 'undefined') {
+        antiCheatStrikes = 0;
+    }
+    if (typeof examLocked !== 'undefined') {
+        examLocked = false;
+    }
+
+    // Сбрасываем сохранённые состояния заданий 2–5, если они существуют
+    if (typeof mc2Task2Selections !== 'undefined') {
+        for (const k in mc2Task2Selections) delete mc2Task2Selections[k];
+    }
+    if (typeof mc2Task3State !== 'undefined') {
+        for (const k in mc2Task3State) delete mc2Task3State[k];
+    }
+    if (typeof mc2Task4State !== 'undefined') {
+        for (const k in mc2Task4State) delete mc2Task4State[k];
+    }
+    if (typeof mc2Task5State !== 'undefined') {
+        for (const k in mc2Task5State) delete mc2Task5State[k];
+    }
+}
+
 // Логирование захода студента в Google Таблицу БЕЗ отправки ответа
 function logExamOpenToGoogleSheetMC2(idx) {
     if (!GOOGLE_SHEET_WEBAPP_URL_MC2) return;
@@ -98,6 +139,9 @@ async function checkExamPasswordMC2() {
             document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${resolveStudentNameMC2(idx, currentLang)} • ${getStudentStreamMC2(idx)})`;
             document.getElementById('exam-workspace').classList.remove('hidden');
             document.getElementById('passport-block').classList.add('hidden');
+
+            // Обнуляем таймер и счётчики при каждом входе
+            hardResetOnExamStartMC2();
 
             // Сразу фиксируем факт входа студента в таблицу Econ_SE_RUS_MC2
             logExamOpenToGoogleSheetMC2(idx);
@@ -270,7 +314,8 @@ function compileFinalTokenMC2() {
     if (pStudent) pStudent.innerText = studentNameDisplay;
     if (pVariant) pVariant.innerText = `Variant #${payload.variant} (${streamLabel})`;
     if (pTime) pTime.innerText = payload.timestamp;
-    if (pScore) pScore.innerText = `${res.total} / 100`;
+    // Оценка скрыта для студента; полный балл уходит в таблицу и доступен в панели преподавателя
+    if (pScore) pScore.innerText = currentLang === 'en' ? "Submitted / Recorded" : "Отправлено в журнал";
     if (tokenDisplay) tokenDisplay.innerText = internalToken;
 
     const passportBlock = document.getElementById('passport-block');
