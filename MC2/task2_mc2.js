@@ -3,7 +3,7 @@
    MIDTERM CONTROL 2 • TASK 2: GDP & NATIONAL ACCOUNTS (SANKEY)
    AlmaU SDTE 2026 • Economics RUS
    81 Students • Personalized Balanced National Accounts + Distractors
-   Bilingual (EN/RU) • Interactive Sankey Flow Builder & Auto-Grader
+   Bilingual (EN/RU) • Interactive Sankey Flow Builder & Auto-Grader (One-Time Lock)
    ========================================== */
 
 let mc2SankeyChart = null;
@@ -34,7 +34,10 @@ initGoogleChartsForTask2();
 
 // Генератор персонального сбалансированного набора данных для каждого студента (81 вариант)
 function getStudentGDPDataMC2(studentIdx) {
-    const s = studentIdx + 1;
+    const effectiveIdx = typeof getEffectiveVariantSeedMC2 === 'function'
+        ? getEffectiveVariantSeedMC2(studentIdx)
+        : studentIdx;
+    const s = effectiveIdx + 1;
 
     // 1. ДОХОДНЫЙ МЕТОД (Income Approach / GDI)
     const wages = 340 + ((s * 23) % 160);
@@ -104,8 +107,9 @@ function getStudentGDPDataMC2(studentIdx) {
     };
 }
 
-// Сохраняем выбор студента по каждому варианту: { [itemId]: ['income', 'expenditure'] | ['income'] | ['expenditure'] | ['exclude'] | [] }
+// Сохраняем выбор студента и статус блокировки по каждому варианту
 const mc2Task2Selections = {};
+const mc2Task2Locked = {};
 
 function getSelectedTask2Cats(studentIdx, itemId) {
     const map = mc2Task2Selections[studentIdx] || {};
@@ -116,6 +120,8 @@ function getSelectedTask2Cats(studentIdx, itemId) {
 }
 
 function toggleTask2Choice(studentIdx, itemId, catName, allowDualIE = false) {
+    if (mc2Task2Locked[studentIdx]) return;
+
     if (!mc2Task2Selections[studentIdx]) {
         mc2Task2Selections[studentIdx] = {};
     }
@@ -142,6 +148,39 @@ function toggleTask2Choice(studentIdx, itemId, catName, allowDualIE = false) {
     });
 }
 
+function applyTask2LockUI(studentIdx, isEn) {
+    const isLocked = !!mc2Task2Locked[studentIdx];
+    const container = document.getElementById('task2-container');
+    if (!container) return;
+
+    container.querySelectorAll('input[type="checkbox"]').forEach(inp => {
+        inp.disabled = isLocked;
+    });
+
+    const resetBtn = document.getElementById('t2-reset-btn');
+    const buildBtn = document.getElementById('t2-build-btn');
+
+    if (resetBtn) {
+        resetBtn.disabled = isLocked;
+        resetBtn.className = isLocked
+            ? 'px-4 py-2.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-600 border border-slate-800 cursor-not-allowed'
+            : 'px-4 py-2.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition';
+        resetBtn.innerHTML = isLocked
+            ? `🔒 ${isEn ? 'Selection Locked' : 'Выбор зафиксирован'}`
+            : `↺ ${isEn ? 'Clear Selections' : 'Сбросить выбор'}`;
+    }
+
+    if (buildBtn) {
+        buildBtn.disabled = isLocked;
+        buildBtn.className = isLocked
+            ? 'px-5 py-2.5 rounded-lg text-xs md:text-sm font-bold bg-emerald-900/50 text-emerald-300 border border-emerald-500/40 cursor-not-allowed'
+            : 'px-5 py-2.5 rounded-lg text-xs md:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-950/50 transition';
+        buildBtn.innerHTML = isLocked
+            ? `✓ ${isEn ? 'Sankey Built (Locked)' : 'Диаграмма построена (зафиксировано)'}`
+            : `📊 ${isEn ? 'Build Sankey & Check Equilibrium' : 'Построить Санки и Проверить Баланс'}`;
+    }
+}
+
 function renderTask2MC2(studentIdx, lang) {
     const container = document.getElementById('task2-container');
     if (!container) return;
@@ -149,20 +188,21 @@ function renderTask2MC2(studentIdx, lang) {
     const data = getStudentGDPDataMC2(studentIdx);
     const isEn = lang === 'en';
     const unit = isEn ? 'bln ₸' : 'млрд ₸';
-    const savedMap = mc2Task2Selections[studentIdx] || {};
+    const isLocked = !!mc2Task2Locked[studentIdx];
 
     const title = isEn
         ? 'Task 2: National Accounts Reconstruction & GDP Circular Flow (Sankey)'
         : 'Задание 2: Реконструкция СНС и кругооборот ВВП (диаграмма Санки)';
     const desc = isEn
-        ? 'Classify all 19 macroeconomic indicators below into Income Approach (GDI), Expenditure Approach (GDP with Net Investment), or Exclude (Not in GDP). Only Depreciation can be marked in both Income and Expenditure (where it merges with Net Investment to form Gross Investment). Click "Build Sankey & Check Equilibrium" to update the diagram.'
-        : 'Классифицируйте все 19 макроэкономических показателей ниже по методу доходов (GDI), методу расходов (GDP с чистыми инвестициями) или отметьте «Не ВВП». Одновременно отметить «Доход» и «Расход» можно только для амортизации (на схеме она соединяется с чистыми инвестициями, образуя валовые инвестиции). Нажмите «Построить Санки и Проверить Баланс».';
+        ? 'Classify all 19 macroeconomic indicators below into Income Approach (GDI), Expenditure Approach (GDP with Net Investment), or Exclude (Not in GDP). Only Depreciation can be marked in both Income and Expenditure (where it merges with Net Investment to form Gross Investment). Attention: "Build Sankey & Check Equilibrium" can only be clicked ONCE — after building the diagram, your choices are locked!'
+        : 'Классифицируйте все 19 макроэкономических показателей ниже по методу доходов (GDI), методу расходов (GDP с чистыми инвестициями) или отметьте «Не ВВП». Одновременно отметить «Доход» и «Расход» можно только для амортизации (на схеме она соединяется с чистыми инвестициями, образуя валовые инвестиции). Внимание: кнопка «Построить Санки и Проверить Баланс» нажимается только ОДИН раз — после построения диаграммы изменить выбор нельзя!';
 
     let rowsHTML = '';
     data.items.forEach((item, idx) => {
         const label = isEn ? item.en : item.ru;
         const selectedCats = getSelectedTask2Cats(studentIdx, item.id);
         const dualFlag = item.allowDualIE ? 'true' : 'false';
+        const cursorClass = isLocked ? 'cursor-not-allowed opacity-75' : 'cursor-pointer';
 
         rowsHTML += `
             <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition">
@@ -171,20 +211,20 @@ function renderTask2MC2(studentIdx, lang) {
                 <td class="py-2.5 px-3 text-right font-mono font-bold text-indigo-300 text-xs md:text-sm whitespace-nowrap">${item.val} ${unit}</td>
                 <td class="py-2.5 px-2 text-center">
                     <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 gap-1">
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="t2-${item.id}-income" value="income" ${selectedCats.includes('income') ? 'checked' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'income', ${dualFlag})" class="peer sr-only">
+                        <label class="${cursorClass}">
+                            <input type="checkbox" name="t2-${item.id}-income" value="income" ${selectedCats.includes('income') ? 'checked' : ''} ${isLocked ? 'disabled' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'income', ${dualFlag})" class="peer sr-only">
                             <span class="block px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 peer-checked:bg-sky-600 peer-checked:text-white transition">
                                 ${isEn ? 'Income' : 'Доход'}
                             </span>
                         </label>
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="t2-${item.id}-expenditure" value="expenditure" ${selectedCats.includes('expenditure') ? 'checked' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'expenditure', ${dualFlag})" class="peer sr-only">
+                        <label class="${cursorClass}">
+                            <input type="checkbox" name="t2-${item.id}-expenditure" value="expenditure" ${selectedCats.includes('expenditure') ? 'checked' : ''} ${isLocked ? 'disabled' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'expenditure', ${dualFlag})" class="peer sr-only">
                             <span class="block px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 peer-checked:bg-emerald-600 peer-checked:text-white transition">
                                 ${isEn ? 'Expend.' : 'Расход'}
                             </span>
                         </label>
-                        <label class="cursor-pointer">
-                            <input type="checkbox" name="t2-${item.id}-exclude" value="exclude" ${selectedCats.includes('exclude') ? 'checked' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'exclude', ${dualFlag})" class="peer sr-only">
+                        <label class="${cursorClass}">
+                            <input type="checkbox" name="t2-${item.id}-exclude" value="exclude" ${selectedCats.includes('exclude') ? 'checked' : ''} ${isLocked ? 'disabled' : ''} onchange="toggleTask2Choice(${studentIdx}, '${item.id}', 'exclude', ${dualFlag})" class="peer sr-only">
                             <span class="block px-2.5 py-1 rounded text-[11px] font-bold text-slate-400 peer-checked:bg-slate-700 peer-checked:text-amber-300 transition">
                                 ${isEn ? 'Not GDP' : 'Не ВВП'}
                             </span>
@@ -227,10 +267,10 @@ function renderTask2MC2(studentIdx, lang) {
                     </table>
 
                     <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap justify-between items-center gap-3">
-                        <button type="button" onclick="resetTask2MC2()" class="px-4 py-2.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                        <button id="t2-reset-btn" type="button" onclick="resetTask2MC2()" class="px-4 py-2.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
                             ↺ ${isEn ? 'Clear Selections' : 'Сбросить выбор'}
                         </button>
-                        <button type="button" onclick="buildTask2Sankey()" class="px-5 py-2.5 rounded-lg text-xs md:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-950/50 transition">
+                        <button id="t2-build-btn" type="button" onclick="buildTask2Sankey(false)" class="px-5 py-2.5 rounded-lg text-xs md:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-950/50 transition">
                             📊 ${isEn ? 'Build Sankey & Check Equilibrium' : 'Построить Санки и Проверить Баланс'}
                         </button>
                     </div>
@@ -286,23 +326,34 @@ function renderTask2MC2(studentIdx, lang) {
         </div>
     `;
 
-    if (Object.keys(savedMap).length > 0 && window.mc2Task2HasBuilt) {
+    applyTask2LockUI(studentIdx, isEn);
+
+    if (isLocked) {
         setTimeout(() => buildTask2Sankey(true), 100);
     }
 }
 
 function resetTask2MC2() {
     if (typeof currentStudentIdx !== 'undefined' && currentStudentIdx !== -1) {
+        if (mc2Task2Locked[currentStudentIdx]) return;
         delete mc2Task2Selections[currentStudentIdx];
-        window.mc2Task2HasBuilt = false;
         renderTask2MC2(currentStudentIdx, currentLang);
     }
 }
 
-function buildTask2Sankey(silent = false) {
+function buildTask2Sankey(isRerender = false) {
     if (typeof currentStudentIdx === 'undefined' || currentStudentIdx === -1) return;
     const isEn = currentLang === 'en';
     const unit = isEn ? 'bln ₸' : 'млрд ₸';
+
+    // Если уже зафиксировано и это ручной клик (а не перерисовка при смене языка) — запрещаем повторное нажатие
+    if (!isRerender && mc2Task2Locked[currentStudentIdx]) {
+        if (typeof notify === 'function') {
+            notify(isEn ? "Sankey diagram has already been built and locked!" : "Диаграмма Санки уже построена, выбор зафиксирован!", true);
+        }
+        return;
+    }
+
     const dataObj = getStudentGDPDataMC2(currentStudentIdx);
 
     let incomeItems = [];
@@ -363,13 +414,24 @@ function buildTask2Sankey(silent = false) {
     });
 
     if (classifiedCount === 0) {
-        if (!silent && typeof notify === 'function') {
+        if (!isRerender && typeof notify === 'function') {
             notify(isEn ? "Please classify at least one indicator first!" : "Сначала выберите категорию хотя бы для одного показателя!", true);
         }
         return;
     }
 
-    window.mc2Task2HasBuilt = true;
+    // Фиксируем выбор студента навсегда (только одно нажатие)
+    mc2Task2Locked[currentStudentIdx] = true;
+    applyTask2LockUI(currentStudentIdx, isEn);
+
+    // Блокируем визуально все строки таблицы
+    const container = document.getElementById('task2-container');
+    if (container) {
+        container.querySelectorAll('tbody label').forEach(lbl => {
+            lbl.classList.remove('cursor-pointer');
+            lbl.classList.add('cursor-not-allowed', 'opacity-75');
+        });
+    }
 
     document.getElementById('t2-gdi-val').innerText = `${sumGDI} ${unit}`;
     document.getElementById('t2-gdp-val').innerText = `${sumGDP} ${unit}`;
