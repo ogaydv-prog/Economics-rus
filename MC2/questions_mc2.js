@@ -92,6 +92,25 @@ const STUDENTS_LIST = [
     "Шаймухамбетов Алим Асланулы"
 ];
 
+// Индивидуальная пересборка вариантов для:
+// idx 42: Абдрайм Еркежан Беркинбайкызы
+// idx 51: Әділ Гүлсезім Әсетқызы
+// idx 74: Нұрбек Нүркен Анарбекұлы
+// idx 79: Убниев Бекзат Нурсипатович
+const MC2_RESEED_MAP = {
+    42: 317,
+    51: 429,
+    74: 563,
+    79: 691
+};
+
+function getEffectiveVariantSeedMC2(studentIdx) {
+    const safeIdx = Math.max(0, Math.min(STUDENTS_LIST.length - 1, Number(studentIdx) || 0));
+    return Object.prototype.hasOwnProperty.call(MC2_RESEED_MAP, safeIdx)
+        ? MC2_RESEED_MAP[safeIdx]
+        : safeIdx;
+}
+
 const MC2_THEORY_POOL = [
     // ТЕМА 1: ВВП, СНС и национальные счета
     {
@@ -1830,7 +1849,7 @@ const t1SavedAnswers = {};
 
 // ДЕТЕРМИНИРОВАННЫЙ ГЕНЕРАТОР 6 УНИКАЛЬНЫХ ВОПРОСОВ ИЗ РАЗНЫХ ТЕМ ДЛЯ КАЖДОГО ИЗ 81 СТУДЕНТОВ
 function getStudentQuestionsMC2(studentIdx) {
-    const safeIdx = Math.max(0, Math.min(STUDENTS_LIST.length - 1, Number(studentIdx) || 0));
+    const safeIdx = getEffectiveVariantSeedMC2(studentIdx);
     const pseudoRandom = (seed) => {
         let x = Math.sin(seed * 91.3458) * 47453.5453;
         return x - Math.floor(x);
