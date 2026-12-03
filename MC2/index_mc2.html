@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlmaU • Economics RUS • Midterm Control 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #f8fafc; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.7); border-radius: 1rem; backdrop-filter: blur(12px); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+    <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden transform transition-all duration-300">
+        <div id="toast-msg" class="px-5 py-3 rounded-xl font-bold text-xs md:text-sm shadow-2xl border bg-slate-900 border-cyan-500 text-cyan-300"></div>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- ЛОГОТИП И ЗАГОЛОВОК -->
+            <div class="flex items-center gap-3.5">
+                <div class="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20 shrink-0 overflow-hidden">
+                    <img id="almau-logo-img" src="almau.jpg" alt="AlmaU Logo"
+                         onerror="this.classList.add('hidden'); document.getElementById('almau-logo-fallback').classList.remove('hidden');"
+                         class="w-full h-full object-cover rounded-[14px] bg-white">
+                    <div id="almau-logo-fallback" class="hidden w-full h-full bg-slate-950 rounded-[14px] flex flex-col items-center justify-center leading-none">
+                        <span class="text-[10px] font-black tracking-widest text-cyan-400 uppercase">AlmaU</span>
+                        <span class="text-sm font-black text-white mt-0.5">MC2</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm md:text-base font-black tracking-tight text-white">AlmaU • Economics RUS</span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono font-bold text-cyan-300">2026</span>
+                    </div>
+                    <div id="hdr-sub" class="text-xs text-slate-400 font-mono mt-0.5">Рубежный контроль №2 (5 заданий × 20 = 100 баллов)</div>
+                </div>
+            </div>
+
+            <!-- ПРАВЫЙ БЛОК: КАЛЬКУЛЯТОР, БОЛЬШОЙ ЦИФЕРБЛАТ, ЯЗЫК, КЛЮЧ -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5">
+                <button type="button" onclick="toggleCalcModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-500/50 text-amber-400 text-xs font-bold flex items-center gap-1.5 transition-all shadow">
+                    <span class="text-base leading-none">🧮</span><span id="btn-calc-lbl">Калькулятор</span>
+                </button>
+
+                <!-- УВЕЛИЧЕННЫЙ ЦИФЕРБЛАТ ЧАСОВ -->
+                <div id="timer-box" class="px-4 py-2 rounded-xl bg-slate-900 border-2 border-cyan-500/40 shadow-inner flex items-center gap-2">
+                    <span class="text-base sm:text-lg leading-none">⏱</span>
+                    <span id="exam-timer" class="font-mono text-lg sm:text-2xl font-black tracking-wider text-cyan-400">75:00</span>
+                </div>
+
+                <div class="flex rounded-xl overflow-hidden border border-slate-700 text-xs font-bold">
+                    <button type="button" id="lang-ru" onclick="setLanguageMC2('ru')" class="px-3 py-2 bg-cyan-500 text-slate-950 transition">RU</button>
+                    <button type="button" id="lang-en" onclick="setLanguageMC2('en')" class="px-3 py-2 bg-slate-900 text-slate-400 hover:text-white transition">EN</button>
+                </div>
+
+                <button type="button" onclick="toggleModal('teacher-modal', true)" title="Professor Panel" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-white text-xs font-mono transition">🔐</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-8 flex-1">
+        <section class="card p-5 border-l-4 border-cyan-500 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div class="md:col-span-6">
+                    <label id="lbl-select-student" for="student-select" class="text-xs font-bold uppercase tracking-wider text-cyan-400 block mb-1.5">
+                        1. Выберите ФИО студента (персональный вариант №1–81):
+                    </label>
+                    <select id="student-select" onchange="onStudentSelectPreviewMC2(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm font-semibold text-white outline-none">
+                        <option value="-1">-- Выберите из списка / Select Student --</option>
+                    </select>
+                </div>
+                <div class="md:col-span-6 flex flex-wrap items-center justify-between md:justify-end gap-3 text-xs font-mono">
+                    <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
+                        <span class="text-slate-400" id="lbl-variant">Вариант:</span>
+                        <strong id="active-variant-badge" class="text-cyan-400 ml-1">—</strong>
+                    </div>
+                    <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-xl">
+                        <span class="text-slate-400" id="lbl-scale">Макс. балл:</span>
+                        <strong class="text-emerald-400 ml-1">100 (5 × 20)</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div id="auth-lock-banner" class="bg-slate-950/90 border border-amber-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div class="flex-1">
+                    <label id="lbl-exam-pass" for="exam-pass-input" class="text-xs font-bold uppercase tracking-wider text-amber-400 block mb-1.5">
+                        2. Введите код доступа (пароль), выданный преподавателем в аудитории:
+                    </label>
+                    <input type="text" id="exam-pass-input" autocomplete="new-password" data-lpignore="true"
+                           style="-webkit-text-security: disc;"
+                           onkeydown="if(event.key==='Enter') checkExamPasswordMC2()"
+                           placeholder="••••••••••••••••"
+                           class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-white outline-none">
+                </div>
+                <button type="button" id="btn-unlock-exam" onclick="checkExamPasswordMC2()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg transition-all shrink-0">
+                    Начать рубежный контроль 2
+                </button>
+            </div>
+        </section>
+
+        <div id="exam-workspace" class="hidden space-y-10">
+            <nav class="flex flex-wrap gap-2 sticky top-[73px] z-30 bg-slate-950/90 backdrop-blur py-2.5 border-b border-slate-900">
+                <a href="#sec-t1" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-cyan-400 transition">1. <span id="nav1">Теория (20 б.)</span></a>
+                <a href="#sec-t2" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-cyan-400 transition">2. <span id="nav2">ВВП / GDP (20 б.)</span></a>
+                <a href="#sec-t3" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-cyan-400 transition">3. <span id="nav3">Кейнсианский крест (20 б.)</span></a>
+                <a href="#sec-t4" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-cyan-400 transition">4. <span id="nav4">Уравнение MV=PY (20 б.)</span></a>
+                <a href="#sec-t5" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 hover:text-cyan-400 transition">5. <span id="nav5">Безработица (20 б.)</span></a>
+            </nav>
+
+            <section id="sec-t1" class="scroll-mt-32"><div id="task1-container"></div></section>
+            <section id="sec-t2" class="scroll-mt-32"><div id="task2-container"></div></section>
+            <section id="sec-t3" class="scroll-mt-32"><div id="task3-container"></div></section>
+            <section id="sec-t4" class="scroll-mt-32"><div id="task4-container"></div></section>
+            <section id="sec-t5" class="scroll-mt-32"><div id="task5-container"></div></section>
+
+            <section class="card p-6 border-t-2 border-emerald-500 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 id="sub-title" class="text-lg font-black text-white">Завершение работы и отправка в журнал</h3>
+                        <p id="sub-desc" class="text-xs text-slate-400 mt-1">Проверьте ответы по всем 5 заданиям. После нажатия кнопки результаты автоматически сохранятся в ведомости преподавателя.</p>
+                    </div>
+                    <button type="button" onclick="compileFinalTokenMC2()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm shadow-xl transition-all shrink-0">
+                        <span id="btn-submit-lbl">Завершить и отправить в журнал</span>
+                    </button>
+                </div>
+
+                <div id="passport-block" class="hidden bg-slate-950 border border-emerald-500/40 rounded-xl p-5 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+                        <span class="text-xs font-mono uppercase font-bold text-emerald-400">✓ Session Recorded • Паспорт сессии</span>
+                        <span id="p-time" class="text-xs font-mono text-slate-400"></span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800"><span class="text-slate-400 block">Студент / Student:</span><strong id="p-student" class="text-white text-sm"></strong></div>
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800"><span class="text-slate-400 block">Вариант / Variant:</span><strong id="p-variant" class="text-cyan-400 text-sm"></strong></div>
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800"><span class="text-slate-400 block">Предварительный балл / Score:</span><strong id="p-score" class="text-emerald-400 text-sm"></strong></div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[11px] font-mono text-slate-400">Резервный токен сессии (Backup Token):</span>
+                            <button type="button" onclick="copyTokenMC2()" class="text-[11px] text-cyan-400 hover:underline font-mono">Копировать / Copy</button>
+                        </div>
+                        <div id="p-token" class="p-3 bg-slate-900 border border-slate-800 rounded-lg font-mono text-[11px] text-slate-300 break-all select-all"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section id="prof-grade-panel" class="hidden card p-6 border-2 border-amber-500/50 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-base font-black text-amber-400">🔐 Панель преподавателя • Расшифровка токена РК-2</h3>
+                <button type="button" onclick="document.getElementById('prof-grade-panel').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">✕ Закрыть</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="prof-token-input" placeholder="Вставьте MC2ECON2026-..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs font-mono text-white outline-none">
+                <button type="button" onclick="decryptAndScoreTokenMC2()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs">Расшифровать</button>
+            </div>
+            <div id="grade-panel-output" class="hidden space-y-3 pt-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
+                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">Студент: <strong id="dec-student" class="text-white"></strong></div>
+                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">Вариант: <strong id="dec-variant" class="text-cyan-400"></strong></div>
+                    <div class="bg-slate-900 p-3 rounded-lg border border-slate-800">Итоговый балл: <strong id="dec-score" class="text-emerald-400"></strong></div>
+                </div>
+                <div id="dec-breakdown"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ПЛАВАЮЩИЙ ПЕРЕТАСКИВАЕМЫЙ КАЛЬКУЛЯТОР В НИЖНЕМ УГЛУ -->
+    <div id="calc-modal" class="fixed bottom-5 right-5 z-50 hidden w-72 bg-slate-900/95 backdrop-blur-md border-2 border-amber-500/50 rounded-2xl p-3.5 shadow-2xl space-y-2.5 select-none">
+        <div id="calc-drag-header" class="flex justify-between items-center border-b border-slate-800 pb-2 cursor-move touch-none" title="Перетащите / Drag">
+            <span class="text-xs font-mono font-bold uppercase text-amber-400 flex items-center gap-1.5">
+                <span>🧮</span><span>Calculator</span><span class="text-[10px] text-slate-500">✥</span>
+            </span>
+            <button type="button" onclick="toggleCalcModal()" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-bold flex items-center justify-center">✕</button>
+        </div>
+        <input type="text" id="calc-display" readonly value="0" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-right font-mono text-xl font-black text-white outline-none">
+        <div class="grid grid-cols-4 gap-1.5 font-mono text-sm font-bold">
+            <button type="button" onclick="calcClear()" class="col-span-2 py-2 rounded-lg bg-rose-500/20 text-rose-400 hover:bg-rose-500/30">C</button>
+            <button type="button" onclick="calcBack()" class="py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">⌫</button>
+            <button type="button" onclick="calcAppend('/')" class="py-2 rounded-lg bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30">÷</button>
+            <button type="button" onclick="calcAppend('7')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">7</button>
+            <button type="button" onclick="calcAppend('8')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">8</button>
+            <button type="button" onclick="calcAppend('9')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">9</button>
+            <button type="button" onclick="calcAppend('*')" class="py-2 rounded-lg bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30">×</button>
+            <button type="button" onclick="calcAppend('4')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">4</button>
+            <button type="button" onclick="calcAppend('5')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">5</button>
+            <button type="button" onclick="calcAppend('6')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">6</button>
+            <button type="button" onclick="calcAppend('-')" class="py-2 rounded-lg bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30">−</button>
+            <button type="button" onclick="calcAppend('1')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">1</button>
+            <button type="button" onclick="calcAppend('2')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">2</button>
+            <button type="button" onclick="calcAppend('3')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">3</button>
+            <button type="button" onclick="calcAppend('+')" class="py-2 rounded-lg bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30">+</button>
+            <button type="button" onclick="calcAppend('0')" class="col-span-2 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">0</button>
+            <button type="button" onclick="calcAppend('.')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">.</button>
+            <button type="button" onclick="calcEval()" class="py-2 rounded-lg bg-emerald-500 text-slate-950 font-black hover:bg-emerald-400">=</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ПРЕДУПРЕЖДЕНИЯ АНТИЧИТА (1-е И 2-е НАРУШЕНИЕ) -->
+    <div id="anticheat-warning-modal" class="fixed inset-0 z-[70] hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-500 rounded-2xl w-full max-w-lg p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                <span class="text-3xl">⚠️</span>
+                <div>
+                    <h4 id="ac-warn-title" class="text-base font-black text-amber-400 uppercase">ВНИМАНИЕ! НАРУШЕНИЕ ПРАВИЛ ЭКЗАМЕНА / WARNING! EXAM RULE VIOLATION</h4>
+                    <span id="ac-warn-badge" class="text-xs font-mono font-bold text-rose-400">Нарушение 1 из 3 / Strike 1 of 3</span>
+                </div>
+            </div>
+            <div id="ac-warn-body" class="space-y-3 text-sm text-slate-200 leading-relaxed"></div>
+            <div class="pt-2 flex justify-end">
+                <button type="button" onclick="closeAntiCheatWarning()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm transition">
+                    Понятно, вернуться к экзамену / Understood, Return to Exam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН ПОЛНОЙ БЛОКИРОВКИ (3-е НАРУШЕНИЕ) -->
+    <div id="anticheat-lock-screen" class="fixed inset-0 z-[80] hidden bg-slate-950/95 backdrop-blur-lg flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-rose-600 rounded-2xl w-full max-w-xl p-7 shadow-2xl text-center space-y-5">
+            <div class="text-5xl">🚫</div>
+            <h3 class="text-xl sm:text-2xl font-black text-rose-500 uppercase tracking-tight">
+                ЭКЗАМЕН ЗАБЛОКИРОВАН / EXAM LOCKED
+            </h3>
+            <div class="space-y-3 text-sm text-slate-200 bg-slate-950/90 border border-rose-500/30 rounded-xl p-4 text-left">
+                <p><strong class="text-rose-400">RU:</strong> Зафиксировано 3 нарушения академической честности (покидание страницы, попытка открытия новой вкладки или копирования/вставки текста). Доступ к выполнению заданий заблокирован. Обратитесь к преподавателю в аудитории.</p>
+                <hr class="border-slate-800">
+                <p><strong class="text-rose-400">EN:</strong> 3 academic integrity violations detected (leaving the exam page, attempting to open a new tab, or copy/paste actions). Access to the exam has been permanently locked. Please contact your professor in the classroom.</p>
+            </div>
+            <div class="text-xs font-mono text-slate-400" id="ac-lock-meta"></div>
+        </div>
+    </div>
+
+    <!-- TEACHER MODAL -->
+    <div id="teacher-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+            <h4 class="text-sm font-black text-white">Режим преподавателя / Professor Access</h4>
+            <p class="text-xs text-slate-400">Введите пароль доступа к РК-2 для открытия панели проверки:</p>
+            <input type="text" id="teacher-pass-input" autocomplete="new-password" data-lpignore="true"
+                   style="-webkit-text-security: disc;"
+                   onkeydown="if(event.key==='Enter') verifyTeacherKeyMC2()"
+                   placeholder="Пароль / Password"
+                   class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-mono text-white outline-none">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="toggleModal('teacher-modal', false)" class="px-4 py-2 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">Отмена</button>
+                <button type="button" onclick="verifyTeacherKeyMC2()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-black">Открыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL 5 TASK MODULES & GRADING ENGINE -->
+    <script src="questions_mc2.js"></script>
+    <script src="task2_mc2.js"></script>
+    <script src="task3_mc2.js"></script>
+    <script src="task4_mc2.js"></script>
+    <script src="task5_mc2.js"></script>
+    <script src="grading_ai_engine_mc2.js"></script>
+
+    <!-- CORE UI CONTROLLER -->
+    <script>
+        let currentStudentIdx = -1;
+        let currentLang = 'ru';
+        let timerSeconds = 75 * 60;
+        let timerInterval = null;
+        let examUnlockedAt = 0;
+
+        function getStudentDisplayName(idx, lang = currentLang) {
+            if (idx < 0 || idx >= STUDENTS_LIST.length) return '';
+            const entry = STUDENTS_LIST[idx];
+            if (typeof entry === 'string') return entry;
+            return lang === 'en' ? (entry.en || entry.ru) : (entry.ru || entry.en);
+        }
+
+        function populateStudentDropdown() {
+            const sel = document.getElementById('student-select');
+            if (!sel) return;
+            const prevVal = sel.value;
+            sel.innerHTML = `<option value="-1">${currentLang === 'en' ? '-- Select Student Full Name (1–81) --' : '-- Выберите ФИО из списка (№1–81) --'}</option>`;
+
+            const grp1 = document.createElement('optgroup');
+            grp1.label = currentLang === 'en' ? 'Stream 1 (Students #1–42)' : 'Поток 1 (Студенты №1–42)';
+
+            const grp2 = document.createElement('optgroup');
+            grp2.label = currentLang === 'en' ? 'Stream 2 (Students #43–81)' : 'Поток 2 (Студенты №43–81)';
+
+            STUDENTS_LIST.forEach((st, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                const nameText = typeof st === 'string' ? st : (currentLang === 'en' ? st.en : st.ru);
+                opt.textContent = `${idx + 1}. ${nameText}`;
+                if (idx < 42) grp1.appendChild(opt);
+                else grp2.appendChild(opt);
+            });
+
+            sel.appendChild(grp1);
+            sel.appendChild(grp2);
+
+            if (prevVal !== undefined && prevVal !== "-1") sel.value = prevVal;
+        }
+
+        function onStudentSelectPreviewMC2(val) {
+            const idx = parseInt(val, 10);
+            if (isNaN(idx) || idx < 0) {
+                document.getElementById('active-variant-badge').innerText = '—';
+                return;
+            }
+            const streamText = idx < 42
+                ? (currentLang === 'en' ? 'Stream 1' : 'Поток 1')
+                : (currentLang === 'en' ? 'Stream 2' : 'Поток 2');
+            document.getElementById('active-variant-badge').innerText = `#${idx + 1} (${getStudentDisplayName(idx, currentLang)} • ${streamText})`;
+            const passInput = document.getElementById('exam-pass-input');
+            if (passInput) passInput.focus();
+        }
+
+        function renderAllTasksMC2() {
+            if (currentStudentIdx < 0) return;
+            if (typeof renderTask1MC2 === 'function') renderTask1MC2(currentStudentIdx, currentLang);
+            if (typeof renderTask2MC2 === 'function') renderTask2MC2(currentStudentIdx, currentLang);
+            if (typeof renderTask3MC2 === 'function') renderTask3MC2(currentStudentIdx, currentLang);
+            if (typeof renderTask4MC2 === 'function') renderTask4MC2(currentStudentIdx, currentLang);
+            if (typeof renderTask5MC2 === 'function') renderTask5MC2(currentStudentIdx, currentLang);
+        }
+
+        function setLanguageMC2(lang) {
+            currentLang = lang;
+            const isEn = lang === 'en';
+            document.getElementById('lang-ru').className = isEn ? 'px-3 py-2 bg-slate-900 text-slate-400 hover:text-white transition' : 'px-3 py-2 bg-cyan-500 text-slate-950 transition';
+            document.getElementById('lang-en').className = isEn ? 'px-3 py-2 bg-cyan-500 text-slate-950 transition' : 'px-3 py-2 bg-slate-900 text-slate-400 hover:text-white transition';
+
+            document.getElementById('hdr-sub').innerText = isEn
+                ? 'Midterm Control #2 (5 Tasks × 20 = 100 pts)'
+                : 'Рубежный контроль №2 (5 заданий × 20 = 100 баллов)';
+            document.getElementById('btn-calc-lbl').innerText = isEn ? 'Calculator' : 'Калькулятор';
+            document.getElementById('lbl-select-student').innerText = isEn
+                ? '1. Select Student Full Name (Personalized Variant #1–81):'
+                : '1. Выберите ФИО студента (персональный вариант №1–81):';
+            const passLbl = document.getElementById('lbl-exam-pass');
+            if (passLbl) passLbl.innerText = isEn
+                ? '2. Enter the exam access password provided by the professor:'
+                : '2. Введите код доступа (пароль), выданный преподавателем в аудитории:';
+            const unlockBtn = document.getElementById('btn-unlock-exam');
+            if (unlockBtn && !unlockBtn.disabled) {
+                unlockBtn.innerText = isEn ? 'Start Midterm Control 2' : 'Начать рубежный контроль 2';
+            }
+            document.getElementById('lbl-variant').innerText = isEn ? 'Variant:' : 'Вариант:';
+            document.getElementById('lbl-scale').innerText = isEn ? 'Max Score:' : 'Макс. балл:';
+
+            document.getElementById('nav1').innerText = isEn ? 'Theory (20 pts)' : 'Теория (20 б.)';
+            document.getElementById('nav2').innerText = isEn ? 'GDP (20 pts)' : 'ВВП / GDP (20 б.)';
+            document.getElementById('nav3').innerText = isEn ? 'Keynesian Cross (20 pts)' : 'Кейнсианский крест (20 б.)';
+            document.getElementById('nav4').innerText = isEn ? 'Equation MV=PY (20 pts)' : 'Уравнение MV=PY (20 б.)';
+            document.getElementById('nav5').innerText = isEn ? 'Unemployment (20 pts)' : 'Безработица (20 б.)';
+
+            document.getElementById('sub-title').innerText = isEn ? 'Finish Exam & Submit to Gradebook' : 'Завершение работы и отправка в журнал';
+            document.getElementById('sub-desc').innerText = isEn
+                ? 'Review your answers across all 5 tasks. Clicking submit records your results directly in the Professor Gradebook.'
+                : 'Проверьте ответы по всем 5 заданиям. После нажатия кнопки результаты автоматически сохранятся в ведомости преподавателя.';
+            document.getElementById('btn-submit-lbl').innerText = isEn ? 'Submit Exam to Gradebook' : 'Завершить и отправить в журнал';
+
+            populateStudentDropdown();
+            if (currentStudentIdx >= 0) {
+                const streamText = currentStudentIdx < 42
+                    ? (isEn ? 'Stream 1' : 'Поток 1')
+                    : (isEn ? 'Stream 2' : 'Поток 2');
+                document.getElementById('active-variant-badge').innerText = `#${currentStudentIdx + 1} (${getStudentDisplayName(currentStudentIdx, currentLang)} • ${streamText})`;
+            }
+            renderAllTasksMC2();
+        }
+
+        function startTimerMC2() {
+            examUnlockedAt = Date.now();
+            if (timerInterval) return;
+            timerInterval = setInterval(() => {
+                if (timerSeconds <= 0) { clearInterval(timerInterval); return; }
+                timerSeconds--;
+                const m = Math.floor(timerSeconds / 60);
+                const s = timerSeconds % 60;
+                const timerEl = document.getElementById('exam-timer');
+                const timerBox = document.getElementById('timer-box');
+                timerEl.innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                if (timerSeconds <= 300 && timerBox) {
+                    timerEl.className = 'font-mono text-lg sm:text-2xl font-black tracking-wider text-rose-400 animate-pulse';
+                    timerBox.className = 'px-4 py-2 rounded-xl bg-rose-950/50 border-2 border-rose-500 shadow-inner flex items-center gap-2';
+                }
+            }, 1000);
+        }
+
+        function notify(msg, isError = false) {
+            const box = document.getElementById('toast-box');
+            const txt = document.getElementById('toast-msg');
+            if (!box || !txt) return;
+            txt.innerText = msg;
+            txt.className = isError
+                ? "px-5 py-3 rounded-xl font-bold text-xs md:text-sm shadow-2xl border bg-slate-900 border-rose-500 text-rose-300"
+                : "px-5 py-3 rounded-xl font-bold text-xs md:text-sm shadow-2xl border bg-slate-900 border-emerald-500 text-emerald-300";
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 4000);
+        }
+
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (show) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        }
+
+        function copyTokenMC2() {
+            const token = document.getElementById('p-token').innerText;
+            navigator.clipboard.writeText(token).then(() => notify(currentLang === 'en' ? "Token copied!" : "Токен скопирован!"));
+        }
+
+        /* =========================================================
+           ПЛАВАЮЩИЙ ПЕРЕТАСКИВАЕМЫЙ КАЛЬКУЛЯТОР (БЕЗ ВЛИЯНИЯ НА АНТИЧИТ)
+           ========================================================= */
+        let calcExpr = "";
+        let isCalcDragging = false;
+
+        function toggleCalcModal() {
+            const calc = document.getElementById('calc-modal');
+            calc.classList.toggle('hidden');
+        }
+        function calcAppend(ch) { calcExpr += ch; document.getElementById('calc-display').value = calcExpr; }
+        function calcClear() { calcExpr = ""; document.getElementById('calc-display').value = "0"; }
+        function calcBack() { calcExpr = calcExpr.slice(0, -1); document.getElementById('calc-display').value = calcExpr || "0"; }
+        function calcEval() {
+            try {
+                if (!/^[0-9+\-*/.()\s]+$/.test(calcExpr)) return;
+                const val = Function('"use strict";return (' + calcExpr + ')')();
+                calcExpr = String(Number(val.toFixed(6)));
+                document.getElementById('calc-display').value = calcExpr;
+            } catch (e) { document.getElementById('calc-display').value = "Error"; calcExpr = ""; }
+        }
+
+        function initDraggableCalculator() {
+            const calc = document.getElementById('calc-modal');
+            const header = document.getElementById('calc-drag-header');
+            if (!calc || !header) return;
+
+            let startX = 0, startY = 0, initLeft = 0, initTop = 0;
+
+            const onPointerDown = (e) => {
+                if (e.target.closest('button')) return;
+                isCalcDragging = true;
+                const rect = calc.getBoundingClientRect();
+                calc.style.left = rect.left + 'px';
+                calc.style.top = rect.top + 'px';
+                calc.style.right = 'auto';
+                calc.style.bottom = 'auto';
+
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                startX = clientX;
+                startY = clientY;
+                initLeft = rect.left;
+                initTop = rect.top;
+            };
+
+            const onPointerMove = (e) => {
+                if (!isCalcDragging) return;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                let nextLeft = initLeft + (clientX - startX);
+                let nextTop = initTop + (clientY - startY);
+
+                const maxLeft = window.innerWidth - calc.offsetWidth - 8;
+                const maxTop = window.innerHeight - calc.offsetHeight - 8;
+                nextLeft = Math.max(8, Math.min(nextLeft, maxLeft));
+                nextTop = Math.max(8, Math.min(nextTop, maxTop));
+
+                calc.style.left = nextLeft + 'px';
+                calc.style.top = nextTop + 'px';
+            };
+
+            const onPointerUp = () => {
+                setTimeout(() => { isCalcDragging = false; }, 50);
+            };
+
+            header.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+
+            header.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('touchend', onPointerUp);
+        }
+
+        /* =========================================================
+           СИСТЕМА ЗАЩИТЫ (3 УРОВНЯ: ПРЕДУПРЕЖДЕНИЕ -> ОБНУЛЕНИЕ -> БЛОКИРОВКА)
+           ========================================================= */
+        let antiCheatStrikes = 0;
+        let lastViolationTime = 0;
+        let examLocked = false;
+
+        function isExamActiveForProctoring() {
+            const ws = document.getElementById('exam-workspace');
+            if (!ws || ws.classList.contains('hidden') || examLocked || isCalcDragging) return false;
+            if (examUnlockedAt && (Date.now() - examUnlockedAt < 2500)) return false;
+            return true;
+        }
+
+        function resetAllStudentAnswers() {
+            const ws = document.getElementById('exam-workspace');
+            if (!ws) return;
+            ws.querySelectorAll('input').forEach(inp => {
+                if (inp.type === 'radio' || inp.type === 'checkbox') inp.checked = false;
+                else inp.value = '';
+            });
+            ws.querySelectorAll('textarea').forEach(ta => ta.value = '');
+            ws.querySelectorAll('select').forEach(sel => sel.selectedIndex = 0);
+            renderAllTasksMC2();
+        }
+
+        function triggerAntiCheatViolation(reasonRu, reasonEn) {
+            if (!isExamActiveForProctoring()) return;
+            const now = Date.now();
+            if (now - lastViolationTime < 1200) return;
+            lastViolationTime = now;
+
+            antiCheatStrikes++;
+
+            if (antiCheatStrikes === 1) {
+                document.getElementById('ac-warn-badge').innerText = 'Нарушение 1 из 3 / Strike 1 of 3';
+                document.getElementById('ac-warn-body').innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/40">
+                        <p class="font-bold text-amber-300 mb-1">🇷🇺 Предупреждение №1 (${reasonRu}):</p>
+                        <p>Вы нарушаете правила проведения экзамена! При следующем нарушении <strong>все ваши введённые данные и ответы будут полностью обнулены</strong>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/40">
+                        <p class="font-bold text-amber-300 mb-1">🇬🇧 Warning #1 (${reasonEn}):</p>
+                        <p>You are violating exam rules! Upon the next violation, <strong>all your entered data and answers will be completely reset to zero</strong>.</p>
+                    </div>
+                `;
+                document.getElementById('anticheat-warning-modal').classList.remove('hidden');
+            } else if (antiCheatStrikes === 2) {
+                resetAllStudentAnswers();
+                document.getElementById('ac-warn-badge').innerText = 'Нарушение 2 из 3 — ДАННЫЕ ОБНУЛЕНЫ / Strike 2 of 3 — DATA RESET';
+                document.getElementById('ac-warn-body').innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/50">
+                        <p class="font-bold text-rose-400 mb-1">🇷🇺 Предупреждение №2 (${reasonRu}) — ВСЕ ДАННЫЕ ОБНУЛЕНЫ:</p>
+                        <p>Зафиксировано повторное нарушение. Все ваши ответы сброшены. При следующем (3-м) нарушении <strong>экзамен будет окончательно заблокирован</strong>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-rose-950/40 border border-rose-500/50">
+                        <p class="font-bold text-rose-400 mb-1">🇬🇧 Warning #2 (${reasonEn}) — ALL DATA RESET:</p>
+                        <p>A second violation was detected. All your answers have been wiped. Upon the next (3rd) violation, <strong>your exam will be permanently locked</strong>.</p>
+                    </div>
+                `;
+                document.getElementById('anticheat-warning-modal').classList.remove('hidden');
+            } else {
+                examLocked = true;
+                resetAllStudentAnswers();
+                document.getElementById('anticheat-warning-modal').classList.add('hidden');
+                const stName = currentStudentIdx >= 0 ? getStudentDisplayName(currentStudentIdx, 'ru') : 'Unknown';
+                document.getElementById('ac-lock-meta').innerText = `Student: ${stName} • Time: ${new Date().toLocaleTimeString()} • Last trigger: ${reasonEn}`;
+                document.getElementById('anticheat-lock-screen').classList.remove('hidden');
+            }
+        }
+
+        function closeAntiCheatWarning() {
+            document.getElementById('anticheat-warning-modal').classList.add('hidden');
+        }
+
+        function initAntiCheatListeners() {
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    triggerAntiCheatViolation('уход со вкладки экзамена', 'leaving the exam tab');
+                }
+            });
+
+            ['copy', 'cut', 'paste'].forEach(evt => {
+                document.addEventListener(evt, (e) => {
+                    if (!isExamActiveForProctoring()) return;
+                    if (e.target && e.target.closest('#passport-block')) return;
+                    e.preventDefault();
+                    triggerAntiCheatViolation('попытка копирования или вставки текста', 'copy/paste attempt');
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!isExamActiveForProctoring()) return;
+                const key = e.key.toLowerCase();
+                if ((e.ctrlKey || e.metaKey) && (key === 't' || key === 'n' || key === 'w')) {
+                    e.preventDefault();
+                    triggerAntiCheatViolation('попытка открыть/закрыть вкладку браузера', 'attempting to open/close a browser tab');
+                }
+                if ((e.ctrlKey || e.metaKey) && (key === 'c' || key === 'v' || key === 'x')) {
+                    if (e.target && e.target.closest('#passport-block')) return;
+                    e.preventDefault();
+                    triggerAntiCheatViolation('попытка копирования/вставки клавишами', 'keyboard copy/paste attempt');
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            populateStudentDropdown();
+            initDraggableCalculator();
+            initAntiCheatListeners();
+        });
+    </script>
+</body>
+</html>
