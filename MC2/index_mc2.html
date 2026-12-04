@@ -25,13 +25,13 @@
 
     <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <!-- ЛОГОТИП И ЗАГОЛОВОК -->
+            <!-- ЛОГОТИП В КРУГЛОЙ ПОДЛОЖКЕ И ЗАГОЛОВОК -->
             <div class="flex items-center gap-3.5">
-                <div class="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20 shrink-0 overflow-hidden">
+                <div class="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20 shrink-0 overflow-hidden">
                     <img id="almau-logo-img" src="almau.jpg" alt="AlmaU Logo"
                          onerror="this.classList.add('hidden'); document.getElementById('almau-logo-fallback').classList.remove('hidden');"
-                         class="w-full h-full object-cover rounded-[14px] bg-white">
-                    <div id="almau-logo-fallback" class="hidden w-full h-full bg-slate-950 rounded-[14px] flex flex-col items-center justify-center leading-none">
+                         class="w-full h-full object-contain bg-white rounded-full p-1">
+                    <div id="almau-logo-fallback" class="hidden w-full h-full bg-slate-950 rounded-full flex flex-col items-center justify-center leading-none">
                         <span class="text-[10px] font-black tracking-widest text-cyan-400 uppercase">AlmaU</span>
                         <span class="text-sm font-black text-white mt-0.5">MC2</span>
                     </div>
@@ -51,10 +51,10 @@
                     <span class="text-base leading-none">🧮</span><span id="btn-calc-lbl">Калькулятор</span>
                 </button>
 
-                <!-- УВЕЛИЧЕННЫЙ ЦИФЕРБЛАТ ЧАСОВ -->
+                <!-- УВЕЛИЧЕННЫЙ ЦИФЕРБЛАТ ЧАСОВ (50:00) -->
                 <div id="timer-box" class="px-4 py-2 rounded-xl bg-slate-900 border-2 border-cyan-500/40 shadow-inner flex items-center gap-2">
                     <span class="text-base sm:text-lg leading-none">⏱</span>
-                    <span id="exam-timer" class="font-mono text-lg sm:text-2xl font-black tracking-wider text-cyan-400">75:00</span>
+                    <span id="exam-timer" class="font-mono text-lg sm:text-2xl font-black tracking-wider text-cyan-400">50:00</span>
                 </div>
 
                 <div class="flex rounded-xl overflow-hidden border border-slate-700 text-xs font-bold">
@@ -72,7 +72,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                 <div class="md:col-span-6">
                     <label id="lbl-select-student" for="student-select" class="text-xs font-bold uppercase tracking-wider text-cyan-400 block mb-1.5">
-                        1. Выберите ФИО студента (персональный вариант №1–81):
+1. Выберите ФИО студента (персональный вариант №1–81):
                     </label>
                     <select id="student-select" onchange="onStudentSelectPreviewMC2(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-4 py-2.5 text-sm font-semibold text-white outline-none">
                         <option value="-1">-- Выберите из списка / Select Student --</option>
@@ -93,7 +93,7 @@
             <div id="auth-lock-banner" class="bg-slate-950/90 border border-amber-500/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div class="flex-1">
                     <label id="lbl-exam-pass" for="exam-pass-input" class="text-xs font-bold uppercase tracking-wider text-amber-400 block mb-1.5">
-                        2. Введите код доступа (пароль), выданный преподавателем в аудитории:
+2. Введите код доступа (пароль), выданный преподавателем в аудитории:
                     </label>
                     <input type="text" id="exam-pass-input" autocomplete="new-password" data-lpignore="true"
                            style="-webkit-text-security: disc;"
@@ -269,7 +269,7 @@
     <script>
         let currentStudentIdx = -1;
         let currentLang = 'ru';
-        let timerSeconds = 75 * 60;
+        let timerSeconds = 50 * 60;
         let timerInterval = null;
         let examUnlockedAt = 0;
 
