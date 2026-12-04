@@ -3,352 +3,385 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Основы маржинального анализа • БАиЭ</title>
-    <!-- Google Fonts & Tailwind CDN -->
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+    <title>Маржинальный анализ: Bio-Oat Premium • AlmaU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Montserrat', sans-serif;
-            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            font-family: 'Inter', sans-serif;
+            background: #0b1324;
             color: #f1f5f9;
             min-height: 100vh;
         }
-        h1, h2, h3, h4 {
-            font-family: 'Playfair Display', serif;
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Strict AlmaU Navy Header */
+        .almau-header {
+            background: linear-gradient(135deg, #0f2347 0%, #163264 60%, #10254a 100%);
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.55);
         }
-        /* Dark Sidebar Styling */
+
+        /* Compact Dark Sidebar */
         .sidebar-dark {
-            background: rgba(15, 23, 42, 0.95);
-            border: 1.5px solid rgba(197, 160, 89, 0.25);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
-        /* Light Workspace Styling (Requested: Light background for charts, premium look) */
+
+        /* Crisp Light Analytics Cards */
         .workspace-light {
             background: #ffffff;
-            border: 1.5px solid rgba(226, 232, 240, 0.8);
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 25px rgba(2, 6, 23, 0.22);
         }
-        /* Custom styled Range slider for Dark Sidebar */
-        input[type="range"] {
-            -webkit-appearance: none;
-            width: 100%;
-            background: #334155;
+
+        /* Vintage Radio Tuner Slider Styling */
+        .radio-tuner-wrap {
+            position: relative;
+            padding: 4px 0;
+        }
+        .radio-scale {
             height: 6px;
-            border-radius: 3px;
-            outline: none;
+            border-radius: 2px;
+            background:
+                repeating-linear-gradient(
+                    to right,
+                    rgba(148, 163, 184, 0.45) 0px,
+                    rgba(148, 163, 184, 0.45) 1px,
+                    transparent 1px,
+                    transparent 10%
+                ),
+                linear-gradient(180deg, #090d16 0%, #1e293b 100%);
+            border: 1px solid #334155;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+            position: relative;
         }
-        input[type="range"]::-webkit-slider-thumb {
+
+        input[type="range"].vintage-slider {
             -webkit-appearance: none;
             appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #c5a059;
+            width: 100%;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+            margin-top: -11px;
+            height: 24px;
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(197, 160, 89, 0.8);
-            transition: transform 0.1s;
+            outline: none;
         }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.35);
-        }
-        /* Custom scrollbar for tables */
-        .custom-scroll::-webkit-scrollbar {
-            height: 6px;
-            width: 6px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+
+        /* Rectangular Vintage Tuner Thumb with Colored Center Line */
+        input[type="range"].vintage-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 22px;
             border-radius: 3px;
+            background:
+                linear-gradient(
+                    to right,
+                    #1e293b 0%,
+                    #334155 36%,
+                    var(--tuner-color, #3b82f6) 38%,
+                    var(--tuner-color, #3b82f6) 62%,
+                    #334155 64%,
+                    #1e293b 100%
+                );
+            border: 1.5px solid #cbd5e1;
+            box-shadow:
+                0 2px 6px rgba(0, 0, 0, 0.75),
+                0 0 8px var(--tuner-glow, rgba(59, 130, 246, 0.55));
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
         }
-        .text-gold {
-            color: #c5a059;
+        input[type="range"].vintage-slider::-webkit-slider-thumb:hover {
+            transform: scaleY(1.1) scaleX(1.08);
+            border-color: #ffffff;
         }
-        .border-gold {
-            border-color: #c5a059;
+
+        input[type="range"].vintage-slider::-moz-range-thumb {
+            width: 14px;
+            height: 22px;
+            border-radius: 3px;
+            background:
+                linear-gradient(
+                    to right,
+                    #1e293b 0%,
+                    #334155 36%,
+                    var(--tuner-color, #3b82f6) 38%,
+                    var(--tuner-color, #3b82f6) 62%,
+                    #334155 64%,
+                    #1e293b 100%
+                );
+            border: 1.5px solid #cbd5e1;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 8px var(--tuner-glow, rgba(59, 130, 246, 0.55));
         }
-        /* Pulse Animation for Optimal Point */
+
+        .custom-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
         @keyframes optimal-pulse {
-            0% { r: 5px; stroke-width: 1px; opacity: 0.7; }
-            50% { r: 9px; stroke-width: 3px; opacity: 1; filter: drop-shadow(0 0 8px #10b981); }
-            100% { r: 5px; stroke-width: 1px; opacity: 0.7; }
+            0% { r: 4.5px; opacity: 0.8; }
+            50% { r: 7.5px; opacity: 1; filter: drop-shadow(0 0 6px #10b981); }
+            100% { r: 4.5px; opacity: 0.8; }
         }
-        .pulse-dot {
-            animation: optimal-pulse 2s infinite ease-in-out;
-        }
+        .pulse-dot { animation: optimal-pulse 2s infinite ease-in-out; }
     </style>
 </head>
-<body class="p-3 md:p-6 flex flex-col justify-between min-h-screen">
+<body class="p-2.5 md:p-4 flex flex-col justify-between min-h-screen antialiased">
 
-    <!-- Header Area -->
-    <header class="sidebar-dark max-w-7xl mx-auto w-full p-4 rounded-2xl text-center mb-4 flex flex-col md:flex-row md:justify-between md:items-center gap-4">
-        <div class="text-left">
-            <h1 class="text-2xl md:text-3xl font-black text-gold tracking-wide uppercase mb-1">
-                Маржинальный Анализ:Bio-Oat Premium
-            </h1>
-            <p class="text-xs text-slate-400 font-semibold tracking-wider uppercase">
-                Экономика • осенний семестр 2026 • Интерактивная лабораторная работа по маржинальному анализу и микроэкономической оптимизации
-            </p>
+ <!-- Strict Academic AlmaU Header -->
+<header class="almau-header max-w-[1440px] mx-auto w-full px-4 py-3 rounded-xl mb-3.5 flex flex-col md:flex-row md:justify-between md:items-center gap-3">
+    <div class="flex items-center gap-3.5">
+        <!-- AlmaU Logo Image (круглая подложка, логотип +15%) -->
+        <div class="w-[45px] h-[45px] p-[4px] rounded-full bg-white border border-sky-200/60 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+            <img src="almau.jpg" alt="AlmaU Logo" class="w-full h-full object-contain rounded-full">
         </div>
-        <div class="flex items-center gap-3 bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 self-center md:self-auto">
-            <span class="text-2xl">🥛</span>
-            <div class="text-left text-[11px]">
-                <span class="text-slate-400 font-medium block">Запуск нового продукта:</span>
-                <span class="text-gold font-bold">Оценка емкости рынка и ценового оптимума</span>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-sky-300" id="hdr-uni">ALMAU • Школа цифровых технологий и экономики</span>
+                </div>
+                <h1 class="text-lg md:text-xl font-extrabold text-white tracking-tight leading-snug" id="hdr-title">
+                    Маржинальный анализ: Bio-Oat Premium
+                </h1>
+                <p class="text-[11px] text-blue-200/80 font-medium" id="hdr-sub">
+                    Экономика • Лабораторная работа по ценовому оптимуму (MR = MC) и точке безубыточности
+                </p>
             </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 self-end md:self-center">
+            <button onclick="resetDefaults()" class="px-3 py-1.5 rounded-lg bg-slate-900/70 hover:bg-slate-900 border border-sky-400/25 text-sky-200 text-xs font-semibold transition cursor-pointer" id="btn-reset">
+                ↺ Сброс
+            </button>
+            <button onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold tracking-wide shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                🌐 <span id="lang-label">RU ⇄ EN</span>
+            </button>
         </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch w-full flex-grow">
+    <!-- Main Workspace: Compact Left Tuner Panel (330px) + Wide Charts Area -->
+    <main class="max-w-[1440px] mx-auto w-full flex-grow flex flex-col lg:flex-row gap-3.5 items-stretch">
         
-        <!-- Left Column: Inputs / Model Parameters (Rich Dark neomorphic styling) -->
-        <section class="lg:col-span-4 sidebar-dark p-5 rounded-xl flex flex-col justify-between space-y-5 text-xs">
-            <div>
-                <div class="flex items-center gap-2 border-b border-slate-800 pb-2 mb-4">
-                    <span class="text-lg">⚙️</span>
-                    <h2 class="text-xs font-bold text-gold uppercase tracking-wider">Параметры запуска продукта</h2>
+        <!-- Left Column: Reduced by ~15% (330px fixed on desktop) -->
+        <aside class="w-full lg:w-[330px] shrink-0 sidebar-dark p-3.5 rounded-xl flex flex-col justify-between space-y-3 text-xs">
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                    <span class="text-[11px] font-extrabold text-sky-400 uppercase tracking-wider" id="sb-title">🎛️ Тюнер параметров</span>
+                    <span class="text-[10px] text-slate-500 mono">MR = MC</span>
                 </div>
 
-                <!-- SECTION 1: DEMAND STRUCTURE (BRAND POWER & SENSITIVITY) -->
-                <div class="space-y-4 mb-5 bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-                    <h3 class="font-bold text-gold uppercase tracking-wider text-[10px] flex justify-between">
-                        <span>1. Рыночный спрос и Маркетинг</span>
-                        <span class="text-slate-500 font-normal">Поведение потребителей</span>
-                    </h3>
+                <!-- 1. DEMAND -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/90 space-y-2.5">
+                    <div class="text-[10px] font-bold text-blue-400 uppercase tracking-wider" id="sec1-t">1. Рыночный спрос (P)</div>
                     
                     <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-slate-300">Макс. цена готовности (Choke Price, ₸):</span>
-                            <span class="text-gold font-bold" id="choke-val">1 600 ₸</span>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-300" id="lbl-choke">Макс. цена (Choke Price):</span>
+                            <span class="mono font-bold text-blue-400" id="choke-val">1 600 ₸</span>
                         </div>
-                        <input type="range" id="choke-input" min="800" max="2500" step="50" value="1600">
-                        <p class="text-[9px] text-slate-500 mt-0.5">Цена, при которой спрос падает до нуля (сила бренда / маркетинг в РК).</p>
+                        <div class="radio-tuner-wrap">
+                            <div class="radio-scale"></div>
+                            <input type="range" id="choke-input" min="800" max="2500" step="50" value="1600"
+                                class="vintage-slider" style="--tuner-color: #3b82f6; --tuner-glow: rgba(59,130,246,0.7);">
+                        </div>
                     </div>
 
                     <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-slate-300">Чувствительность к цене (Slope factor):</span>
-                            <span class="text-gold font-bold" id="slope-val">0.035</span>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-300" id="lbl-slope">Наклон спроса (Slope, b):</span>
+                            <span class="mono font-bold text-indigo-400" id="slope-val">0.035</span>
                         </div>
-                        <input type="range" id="slope-input" min="0.010" max="0.090" step="0.005" value="0.035">
-                        <p class="text-[9px] text-slate-500 mt-0.5">Угол наклона кривой спроса. Чем ниже, тем шире рынок сбыта.</p>
-                    </div>
-                </div>
-
-                <!-- SECTION 2: COST STRUCTURE (FIXED & VARIABLE COSTS) -->
-                <div class="space-y-4 mb-5 bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-                    <h3 class="font-bold text-sky-400 uppercase tracking-wider text-[10px]">
-                        2. Структура затрат на производство
-                    </h3>
-
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-slate-300">Постоянные затраты (FC, млн ₸/мес):</span>
-                            <span class="text-gold font-bold" id="fc-val">3.5 млн ₸</span>
+                        <div class="radio-tuner-wrap">
+                            <div class="radio-scale"></div>
+                            <input type="range" id="slope-input" min="0.010" max="0.090" step="0.005" value="0.035"
+                                class="vintage-slider" style="--tuner-color: #6366f1; --tuner-glow: rgba(99,102,241,0.7);">
                         </div>
-                        <input type="range" id="fc-input" min="1.0" max="10.0" step="0.5" value="3.5">
-                        <p class="text-[9px] text-slate-500 mt-0.5">Аренда цеха в Алматы, ФОП технологов, маркетинг, сертификация.</p>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-slate-300">Базовые переменные (VC base, ₸/бут):</span>
-                            <span class="text-gold font-bold" id="vc-val">380 ₸</span>
-                        </div>
-                        <input type="range" id="vc-input" min="200" max="900" step="10" value="380">
-                        <p class="text-[9px] text-slate-500 mt-0.5">Овсяно-миндальная основа, бутылка, этикетка, логистика «последней мили».</p>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-slate-300">Фактор перегрузки мощностей (β):</span>
-                            <span class="text-gold font-bold" id="beta-val">0.0005</span>
-                        </div>
-                        <input type="range" id="beta-input" min="0.0001" max="0.0020" step="0.0001" value="0.0005">
-                        <p class="text-[9px] text-slate-500 mt-0.5">Эффект масштаба. Рост затрат при перегрузке оборудования (сверхурочные, износ).</p>
                     </div>
                 </div>
 
-                <!-- SECTION 3: OPERATIONAL CONTROL (CHOSEN OUTPUT) -->
-                <div class="space-y-4 bg-slate-950/40 p-3 rounded-lg border border-slate-900">
-                    <h3 class="font-bold text-emerald-400 uppercase tracking-wider text-[10px]">
-                        3. Операционное решение (Выпуск)
-                    </h3>
+                <!-- 2. COSTS -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/90 space-y-2.5">
+                    <div class="text-[10px] font-bold text-rose-400 uppercase tracking-wider" id="sec2-t">2. Структура издержек (TC / MC)</div>
 
                     <div>
-                        <div class="flex justify-between mb-1">
-                            <span class="text-slate-300 font-bold">Текущий объем выпуска (Q, бут/мес):</span>
-                            <span class="text-emerald-400 font-black" id="q-val">12 000 шт.</span>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-300" id="lbl-fc">Постоянные (FC, млн ₸):</span>
+                            <span class="mono font-bold text-orange-400" id="fc-val">3.5 млн ₸</span>
                         </div>
-                        <input type="range" id="q-input" min="1000" max="35000" step="500" value="12000" class="accent-emerald-500">
-                        <p class="text-[9px] text-slate-500 mt-0.5">Сколько бутылок молока мы физически разливаем и поставляем в кофейни за месяц.</p>
+                        <div class="radio-tuner-wrap">
+                            <div class="radio-scale"></div>
+                            <input type="range" id="fc-input" min="1.0" max="10.0" step="0.5" value="3.5"
+                                class="vintage-slider" style="--tuner-color: #f97316; --tuner-glow: rgba(249,115,22,0.7);">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-300" id="lbl-vc">Переменные (VC base, ₸):</span>
+                            <span class="mono font-bold text-rose-400" id="vc-val">380 ₸</span>
+                        </div>
+                        <div class="radio-tuner-wrap">
+                            <div class="radio-scale"></div>
+                            <input type="range" id="vc-input" min="200" max="900" step="10" value="380"
+                                class="vintage-slider" style="--tuner-color: #f43f5e; --tuner-glow: rgba(244,63,94,0.7);">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-300" id="lbl-beta">Перегрузка мощностей (β):</span>
+                            <span class="mono font-bold text-amber-400" id="beta-val">0.0005</span>
+                        </div>
+                        <div class="radio-tuner-wrap">
+                            <div class="radio-scale"></div>
+                            <input type="range" id="beta-input" min="0.0001" max="0.0020" step="0.0001" value="0.0005"
+                                class="vintage-slider" style="--tuner-color: #f59e0b; --tuner-glow: rgba(245,158,11,0.7);">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. OUTPUT -->
+                <div class="bg-slate-950/60 p-2.5 rounded-lg border border-emerald-900/50 space-y-2">
+                    <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider" id="sec3-t">3. Операционный выпуск (Q)</div>
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-200 font-semibold" id="lbl-q">Текущий выпуск (бут/мес):</span>
+                            <span class="mono font-black text-emerald-400" id="q-val">12 000 шт.</span>
+                        </div>
+                        <div class="radio-tuner-wrap">
+                            <div class="radio-scale"></div>
+                            <input type="range" id="q-input" min="1000" max="35000" step="500" value="12000"
+                                class="vintage-slider" style="--tuner-color: #10b981; --tuner-glow: rgba(16,185,129,0.75);">
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Economic theory snippet -->
-            <div class="p-2.5 bg-slate-950/80 border-l-2 border-gold rounded-r text-[10px] text-slate-400 leading-normal">
-                <span class="font-bold text-gold block mb-0.5">Закон Максимизации Прибыли:</span>
-                Фирма получает максимальную совокупную прибыль при объеме производства, когда <strong>Предельный доход равен Предельным издержкам (MR = MC)</strong>. Любое отклонение снижает финансовую эффективность.
+            <!-- Compact Theory Box -->
+            <div class="p-2 bg-slate-950/90 border-l-2 border-blue-500 rounded-r text-[10px] text-slate-400 leading-snug" id="theory-box">
+                <strong class="text-sky-300">Условие оптимума:</strong> прибыль $\pi(Q)$ максимальна при равенстве предельного дохода и предельных издержек (<strong>MR = MC</strong>).
             </div>
-        </section>
+        </aside>
 
-        <!-- Right Column: Workspace with light elegant background -->
-        <section class="lg:col-span-8 flex flex-col justify-between space-y-4">
+        <!-- Right Workspace: Expanded Charts & Compact Top Bars -->
+        <section class="flex-1 flex flex-col justify-between space-y-3 min-w-0">
             
-            <!-- Dynamic KPI Cards Box (Light theme with gold/indigo soft shadows) -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-slate-800">
-                <div class="workspace-light p-3.5 rounded-xl text-center flex flex-col justify-center border-l-4 border-l-amber-500">
-                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-semibold block mb-0.5">Оптимальный выпуск (Q*)</span>
-                    <h3 class="text-lg font-black text-amber-600 font-mono" id="opt-q-disp">0 бут.</h3>
-                    <p class="text-[8px] text-slate-400 mt-0.5">Точка равенства MR = MC</p>
+            <!-- 4 KPI Cards (Compact height) -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-slate-800">
+                <div class="workspace-light px-3 py-2.5 rounded-xl border-l-4 border-l-amber-500 flex flex-col justify-center">
+                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-bold" id="kpi1-t">Оптимальный выпуск (Q*)</span>
+                    <div class="text-base md:text-lg font-black text-amber-600 mono leading-tight mt-0.5" id="opt-q-disp">0 бут.</div>
+                    <span class="text-[9px] text-slate-400" id="kpi1-s">Точка MR = MC</span>
                 </div>
 
-                <div class="workspace-light p-3.5 rounded-xl text-center flex flex-col justify-center border-l-4 border-l-emerald-600">
-                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-semibold block mb-0.5">Оптимальная цена (P*)</span>
-                    <h3 class="text-lg font-black text-emerald-600 font-mono" id="opt-p-disp">0 ₸</h3>
-                    <p class="text-[8px] text-slate-400 mt-0.5">Максимально возможная цена</p>
+                <div class="workspace-light px-3 py-2.5 rounded-xl border-l-4 border-l-emerald-600 flex flex-col justify-center">
+                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-bold" id="kpi2-t">Оптимальная цена (P*)</span>
+                    <div class="text-base md:text-lg font-black text-emerald-600 mono leading-tight mt-0.5" id="opt-p-disp">0 ₸</div>
+                    <span class="text-[9px] text-slate-400" id="kpi2-s">По кривой спроса</span>
                 </div>
 
-                <div class="workspace-light p-3.5 rounded-xl text-center flex flex-col justify-center border-l-4 border-l-indigo-600">
-                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-semibold block mb-0.5">Макс. Прибыль (π*)</span>
-                    <h3 class="text-lg font-black text-indigo-600 font-mono" id="max-profit-disp">0 ₸</h3>
-                    <p class="text-[8px] text-slate-400 mt-0.5">Совокупная прибыль за месяц</p>
+                <div class="workspace-light px-3 py-2.5 rounded-xl border-l-4 border-l-indigo-600 flex flex-col justify-center">
+                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-bold" id="kpi3-t">Макс. прибыль (π*)</span>
+                    <div class="text-base md:text-lg font-black text-indigo-600 mono leading-tight mt-0.5" id="max-profit-disp">0 ₸</div>
+                    <span class="text-[9px] text-slate-400" id="kpi3-s">В месяц (TR* - TC*)</span>
                 </div>
 
-                <div class="workspace-light p-3.5 rounded-xl text-center flex flex-col justify-center border-l-4 border-l-rose-500">
-                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-semibold block mb-0.5">Точка Безубыточности</span>
-                    <h3 class="text-lg font-black text-rose-500 font-mono" id="bep-q-disp">0 бут.</h3>
-                    <p class="text-[8px] text-slate-400 mt-0.5">Порог выхода в окупаемость</p>
+                <div class="workspace-light px-3 py-2.5 rounded-xl border-l-4 border-l-purple-500 flex flex-col justify-center">
+                    <span class="text-[9px] text-slate-500 uppercase tracking-wider font-bold" id="kpi4-t">Безубыточность (BEP)</span>
+                    <div class="text-base md:text-lg font-black text-purple-600 mono leading-tight mt-0.5" id="bep-q-disp">0 бут.</div>
+                    <span class="text-[9px] text-slate-400" id="kpi4-s">Порог окупаемости</span>
                 </div>
             </div>
 
-            <!-- Dynamic Managerial Verdict Board -->
-            <div class="workspace-light p-4 rounded-xl text-slate-800">
-                <div class="flex items-center gap-2 mb-1.5 border-b border-slate-100 pb-1">
-                    <span class="text-sm">📈</span>
-                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Управленческий Анализ в Реальном Времени</h4>
-                </div>
-                <div id="verdict-content" class="text-[11px] text-slate-600 leading-relaxed font-medium">
-                    Считаем показатели рынка...
+            <!-- Compact Managerial Verdict Bar (Slender so charts get maximum height) -->
+            <div class="workspace-light px-3.5 py-2 rounded-xl text-slate-800 flex items-start gap-2.5">
+                <span class="text-base mt-0.5 shrink-0">📊</span>
+                <div class="min-w-0 flex-1">
+                    <span class="text-[10px] font-extrabold text-blue-900 uppercase tracking-wider mr-2" id="verdict-title">Управленческий вердикт:</span>
+                    <span id="verdict-content" class="text-[11px] text-slate-700 leading-snug font-medium">Расчёт...</span>
                 </div>
             </div>
 
-            <!-- Visualization: Charts Row (Split screen side-by-side or mobile single stacked) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Enlarged Charts Row (Main Visual Focus) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 flex-grow">
                 
-                <!-- Chart 1: Marginal Curves (P, MR, MC) -->
-                <div class="workspace-light p-4 rounded-xl flex flex-col justify-between">
-                    <div class="flex justify-between items-center mb-2 border-b border-slate-100 pb-1">
-                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Кривые Предельных Величин (₸)</h4>
-                        <span class="text-[8px] font-mono text-slate-400">Точка Оптимума MR = MC</span>
+                <!-- Chart 1: Marginal Curves -->
+                <div class="workspace-light p-3.5 rounded-xl flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-1.5 border-b border-slate-100 pb-1">
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide" id="ch1-t">Кривые предельных величин (₸)</h4>
+                        <span class="text-[10px] font-mono font-bold text-indigo-600">MR = MC</span>
                     </div>
-                    <!-- SVG Chart -->
-                    <div class="w-full h-44 relative bg-slate-50 rounded border border-slate-100">
-                        <svg viewBox="0 0 320 200" class="w-full h-full select-none" id="svg-marginal">
-                            <!-- JS will generate elements -->
-                        </svg>
+                    <div class="w-full h-64 md:h-72 relative bg-slate-50/80 rounded-lg border border-slate-200/80">
+                        <svg viewBox="0 0 420 250" class="w-full h-full select-none" id="svg-marginal"></svg>
                     </div>
-                    <!-- Legends -->
-                    <div class="flex justify-around text-[8px] mt-2 font-bold text-slate-500">
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-0.5 bg-blue-500 block"></span>
-                            <span>Спрос (P)</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-0.5 bg-indigo-600 block"></span>
-                            <span>Предельный доход (MR)</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-0.5 bg-rose-500 block"></span>
-                            <span>Предельные издержки (MC)</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 block"></span>
-                            <span>Текущий Q</span>
-                        </div>
+                    <div class="flex flex-wrap justify-between text-[10px] mt-2 font-bold text-slate-600 px-1 gap-2">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-blue-500 rounded block"></span><span id="leg-p">Спрос (P)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-indigo-600 rounded block"></span><span id="leg-mr">Предельный доход (MR)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500 rounded block"></span><span id="leg-mc">Предельные издержки (MC)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 block"></span><span id="leg-q">Текущий Q</span></div>
                     </div>
                 </div>
 
-                <!-- Chart 2: Total Curves (TR, TC, Profit) -->
-                <div class="workspace-light p-4 rounded-xl flex flex-col justify-between">
-                    <div class="flex justify-between items-center mb-2 border-b border-slate-100 pb-1">
-                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Валовые показатели и Прибыль (₸)</h4>
-                        <span class="text-[8px] font-mono text-slate-400">Общие доходы и издержки</span>
+                <!-- Chart 2: Total Curves -->
+                <div class="workspace-light p-3.5 rounded-xl flex flex-col justify-between">
+                    <div class="flex justify-between items-center mb-1.5 border-b border-slate-100 pb-1">
+                        <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide" id="ch2-t">Валовые показатели и прибыль (млн ₸)</h4>
+                        <span class="text-[10px] font-mono font-bold text-emerald-600">TR, TC, π</span>
                     </div>
-                    <!-- SVG Chart -->
-                    <div class="w-full h-44 relative bg-slate-50 rounded border border-slate-100">
-                        <svg viewBox="0 0 320 200" class="w-full h-full select-none" id="svg-total">
-                            <!-- JS will generate elements -->
-                        </svg>
+                    <div class="w-full h-64 md:h-72 relative bg-slate-50/80 rounded-lg border border-slate-200/80">
+                        <svg viewBox="0 0 420 250" class="w-full h-full select-none" id="svg-total"></svg>
                     </div>
-                    <!-- Legends -->
-                    <div class="flex justify-around text-[8px] mt-2 font-bold text-slate-500">
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-0.5 bg-blue-600 block"></span>
-                            <span>Валовой Доход (TR)</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-0.5 bg-orange-500 block"></span>
-                            <span>Валовые Издержки (TC)</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <span class="w-2.5 h-0.5 bg-emerald-600 block"></span>
-                            <span>Прибыль (π)</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <span class="w-2 h-2 rounded-full bg-purple-500 block"></span>
-                            <span>Точка BEP</span>
-                        </div>
+                    <div class="flex flex-wrap justify-between text-[10px] mt-2 font-bold text-slate-600 px-1 gap-2">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-blue-600 rounded block"></span><span id="leg-tr">Выручка (TR)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-orange-500 rounded block"></span><span id="leg-tc">Издержки (TC)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-emerald-600 rounded block"></span><span id="leg-pi">Прибыль (π)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 block"></span><span>BEP</span></div>
                     </div>
                 </div>
 
             </div>
 
-            <!-- Operations Data Breakdown Grid -->
-            <div class="workspace-light p-4 rounded-xl text-slate-800">
-                <div class="flex justify-between items-center mb-2">
-                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Инспекция предельных параметров на текущем уровне выпуска</h4>
-                    <span class="text-[8px] text-slate-400 font-mono">Аудит финансовой эффективности</span>
-                </div>
+            <!-- Compact Audit Table -->
+            <div class="workspace-light px-3.5 py-2.5 rounded-xl text-slate-800">
                 <div class="overflow-x-auto custom-scroll">
-                    <table class="w-full text-left border-collapse text-[10px] font-mono">
+                    <table class="w-full text-left border-collapse text-[11px] mono">
                         <thead>
-                            <tr class="border-b border-slate-200 text-slate-500 uppercase text-[8px] tracking-wider">
-                                <th class="pb-1.5">Показатель на 1 шт.</th>
-                                <th class="pb-1.5 text-right">Текущее Q (Выпуск)</th>
-                                <th class="pb-1.5 text-right">Оптимум (MR=MC)</th>
-                                <th class="pb-1.5 text-right">Разница (Резерв)</th>
+                            <tr class="border-b border-slate-200 text-slate-500 uppercase text-[9px] tracking-wider">
+                                <th class="pb-1" id="th-1">Показатель эффективности</th>
+                                <th class="pb-1 text-right" id="th-2">Текущий выпуск (Q)</th>
+                                <th class="pb-1 text-right" id="th-3">Оптимум (MR = MC)</th>
+                                <th class="pb-1 text-right" id="th-4">Отклонение / Резерв</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-slate-700">
                             <tr>
-                                <td class="py-1.5 text-slate-500">Цена реализации (₸/бут):</td>
-                                <td class="text-right font-bold text-slate-800" id="tbl-curr-p">0 ₸</td>
+                                <td class="py-1 font-sans text-slate-600 font-medium" id="td-p">Цена реализации (P, ₸/бут):</td>
+                                <td class="text-right font-bold" id="tbl-curr-p">0 ₸</td>
                                 <td class="text-right font-bold text-amber-600" id="tbl-opt-p">0 ₸</td>
                                 <td class="text-right" id="tbl-diff-p">0 ₸</td>
                             </tr>
                             <tr>
-                                <td class="py-1.5 text-slate-500">Предельный доход (MR, ₸/шт):</td>
+                                <td class="py-1 font-sans text-slate-600 font-medium" id="td-mr">Предельный доход (MR, ₸/шт):</td>
                                 <td class="text-right font-bold text-indigo-600" id="tbl-curr-mr">0 ₸</td>
                                 <td class="text-right font-bold text-indigo-600" id="tbl-opt-mr">0 ₸</td>
                                 <td class="text-right" id="tbl-diff-mr">0 ₸</td>
                             </tr>
                             <tr>
-                                <td class="py-1.5 text-slate-500">Предельные издержки (MC, ₸/шт):</td>
-                                <td class="text-right font-bold text-rose-500" id="tbl-curr-mc">0 ₸</td>
-                                <td class="text-right font-bold text-rose-500" id="tbl-opt-mc">0 ₸</td>
+                                <td class="py-1 font-sans text-slate-600 font-medium" id="td-mc">Предельные издержки (MC, ₸/шт):</td>
+                                <td class="text-right font-bold text-rose-600" id="tbl-curr-mc">0 ₸</td>
+                                <td class="text-right font-bold text-rose-600" id="tbl-opt-mc">0 ₸</td>
                                 <td class="text-right" id="tbl-diff-mc">0 ₸</td>
                             </tr>
                             <tr class="bg-slate-50 font-bold">
-                                <td class="py-1.5 text-slate-800">Чистая прибыль за месяц (₸):</td>
-                                <td class="text-right text-emerald-600" id="tbl-curr-profit">0 ₸</td>
-                                <td class="text-right text-emerald-600" id="tbl-opt-profit">0 ₸</td>
-                                <td class="text-right text-indigo-600" id="tbl-diff-profit">0 ₸</td>
+                                <td class="py-1 font-sans text-slate-900" id="td-pi">Чистая прибыль за месяц (π):</td>
+                                <td class="text-right text-emerald-700" id="tbl-curr-profit">0 ₸</td>
+                                <td class="text-right text-emerald-700" id="tbl-opt-profit">0 ₸</td>
+                                <td class="text-right text-indigo-700" id="tbl-diff-profit">0 ₸</td>
                             </tr>
                         </tbody>
                     </table>
@@ -358,14 +391,14 @@
         </section>
     </main>
 
-    <!-- Technical Footer -->
-    <footer class="text-center text-[10px] text-slate-500 mt-4 border-t border-slate-800/60 pt-2 font-bold tracking-wide">
-        Экономика • Разработано для студентов Школы Цифровых Технологий и Экономики • АlmaU 2026
+    <!-- Footer -->
+    <footer class="text-center text-[10px] text-slate-400 mt-3 pt-2 border-t border-slate-800/80 font-semibold" id="ftr-text">
+        Экономика • AlmaU • Школа цифровых технологий и экономики • 2026
     </footer>
 
-    <!-- Interactive Simulation Script -->
     <script>
-        // DOM Parameters Inputs
+        let lang = 'RU';
+
         const chokeInput = document.getElementById('choke-input');
         const slopeInput = document.getElementById('slope-input');
         const fcInput = document.getElementById('fc-input');
@@ -373,99 +406,105 @@
         const betaInput = document.getElementById('beta-input');
         const qInput = document.getElementById('q-input');
 
-        // DOM Displays
-        const chokeVal = document.getElementById('choke-val');
-        const slopeVal = document.getElementById('slope-val');
-        const fcVal = document.getElementById('fc-val');
-        const vcVal = document.getElementById('vc-val');
-        const betaVal = document.getElementById('beta-val');
-        const qVal = document.getElementById('q-val');
-
-        // Cards display elements
-        const optQDisp = document.getElementById('opt-q-disp');
-        const optPDisp = document.getElementById('opt-p-disp');
-        const maxProfitDisp = document.getElementById('max-profit-disp');
-        const bepQDisp = document.getElementById('bep-q-disp');
-        const verdictContent = document.getElementById('verdict-content');
-
-        // Table Elements
-        const tblCurrP = document.getElementById('tbl-curr-p');
-        const tblOptP = document.getElementById('tbl-opt-p');
-        const tblDiffP = document.getElementById('tbl-diff-p');
-        
-        const tblCurrMR = document.getElementById('tbl-curr-mr');
-        const tblOptMR = document.getElementById('tbl-opt-mr');
-        const tblDiffMR = document.getElementById('tbl-diff-mr');
-
-        const tblCurrMC = document.getElementById('tbl-curr-mc');
-        const tblOptMC = document.getElementById('tbl-opt-mc');
-        const tblDiffMC = document.getElementById('tbl-diff-mc');
-
-        const tblCurrProfit = document.getElementById('tbl-curr-profit');
-        const tblOptProfit = document.getElementById('tbl-opt-profit');
-        const tblDiffProfit = document.getElementById('tbl-diff-profit');
-
-        // Chart Container elements
-        const svgMarginal = document.getElementById('svg-marginal');
-        const svgTotal = document.getElementById('svg-total');
-
-        // Formats currency nicely
         function formatTenge(value) {
             return Math.round(value).toLocaleString('ru-RU') + ' ₸';
         }
 
-        // Calculations & Rendering
+        function resetDefaults() {
+            chokeInput.value = 1600;
+            slopeInput.value = 0.035;
+            fcInput.value = 3.5;
+            vcInput.value = 380;
+            betaInput.value = 0.0005;
+            qInput.value = 12000;
+            recalculate();
+        }
+
+        function toggleLanguage() {
+            lang = lang === 'RU' ? 'EN' : 'RU';
+            const isEN = lang === 'EN';
+            document.getElementById('hdr-uni').innerText = isEN ? 'ALMAU • School of Digital Technologies & Economics' : 'ALMAU • Школа цифровых технологий и экономики';
+            document.getElementById('hdr-title').innerText = isEN ? 'Marginal Analysis: Bio-Oat Premium' : 'Маржинальный анализ: Bio-Oat Premium';
+            document.getElementById('hdr-sub').innerText = isEN ? 'Microeconomics • Interactive Lab on Profit Maximization (MR = MC) & Break-Even' : 'Микроэкономика • Лабораторная работа по ценовому оптимуму (MR = MC) и точке безубыточности';
+            document.getElementById('btn-reset').innerText = isEN ? '↺ Reset' : '↺ Сброс';
+            document.getElementById('sb-title').innerText = isEN ? '🎛️ Parameter Tuner' : '🎛️ Тюнер параметров';
+            document.getElementById('sec1-t').innerText = isEN ? '1. Market Demand (P)' : '1. Рыночный спрос (P)';
+            document.getElementById('lbl-choke').innerText = isEN ? 'Choke Price (Max P):' : 'Макс. цена (Choke Price):';
+            document.getElementById('lbl-slope').innerText = isEN ? 'Demand Slope (b):' : 'Наклон спроса (Slope, b):';
+            document.getElementById('sec2-t').innerText = isEN ? '2. Cost Structure (TC / MC)' : '2. Структура издержек (TC / MC)';
+            document.getElementById('lbl-fc').innerText = isEN ? 'Fixed Costs (FC, M ₸):' : 'Постоянные (FC, млн ₸):';
+            document.getElementById('lbl-vc').innerText = isEN ? 'Variable Base (VC, ₸):' : 'Переменные (VC base, ₸):';
+            document.getElementById('lbl-beta').innerText = isEN ? 'Capacity Congestion (β):' : 'Перегрузка мощностей (β):';
+            document.getElementById('sec3-t').innerText = isEN ? '3. Operational Output (Q)' : '3. Операционный выпуск (Q)';
+            document.getElementById('lbl-q').innerText = isEN ? 'Current Output (bottles/mo):' : 'Текущий выпуск (бут/мес):';
+            document.getElementById('theory-box').innerHTML = isEN
+                ? '<strong class="text-sky-300">Optimality Rule:</strong> Profit π(Q) is maximized where Marginal Revenue equals Marginal Cost (<strong>MR = MC</strong>).'
+                : '<strong class="text-sky-300">Условие оптимума:</strong> прибыль π(Q) максимальна при равенстве предельного дохода и предельных издержек (<strong>MR = MC</strong>).';
+
+            document.getElementById('kpi1-t').innerText = isEN ? 'Optimal Output (Q*)' : 'Оптимальный выпуск (Q*)';
+            document.getElementById('kpi1-s').innerText = isEN ? 'Point MR = MC' : 'Точка MR = MC';
+            document.getElementById('kpi2-t').innerText = isEN ? 'Optimal Price (P*)' : 'Оптимальная цена (P*)';
+            document.getElementById('kpi2-s').innerText = isEN ? 'On demand curve' : 'По кривой спроса';
+            document.getElementById('kpi3-t').innerText = isEN ? 'Max Profit (π*)' : 'Макс. прибыль (π*)';
+            document.getElementById('kpi3-s').innerText = isEN ? 'Monthly (TR* - TC*)' : 'В месяц (TR* - TC*)';
+            document.getElementById('kpi4-t').innerText = isEN ? 'Break-Even (BEP)' : 'Безубыточность (BEP)';
+            document.getElementById('kpi4-s').innerText = isEN ? 'Zero-profit threshold' : 'Порог окупаемости';
+
+            document.getElementById('verdict-title').innerText = isEN ? 'Managerial Verdict:' : 'Управленческий вердикт:';
+            document.getElementById('ch1-t').innerText = isEN ? 'Marginal Curves (₸ / unit)' : 'Кривые предельных величин (₸)';
+            document.getElementById('ch2-t').innerText = isEN ? 'Total Revenue, Cost & Profit (M ₸)' : 'Валовые показатели и прибыль (млн ₸)';
+            document.getElementById('leg-p').innerText = isEN ? 'Demand (P)' : 'Спрос (P)';
+            document.getElementById('leg-mr').innerText = isEN ? 'Marginal Rev (MR)' : 'Предельный доход (MR)';
+            document.getElementById('leg-mc').innerText = isEN ? 'Marginal Cost (MC)' : 'Предельные издержки (MC)';
+            document.getElementById('leg-q').innerText = isEN ? 'Current Q' : 'Текущий Q';
+            document.getElementById('leg-tr').innerText = isEN ? 'Total Rev (TR)' : 'Выручка (TR)';
+            document.getElementById('leg-tc').innerText = isEN ? 'Total Cost (TC)' : 'Издержки (TC)';
+            document.getElementById('leg-pi').innerText = isEN ? 'Profit (π)' : 'Прибыль (π)';
+
+            document.getElementById('th-1').innerText = isEN ? 'Performance Metric' : 'Показатель эффективности';
+            document.getElementById('th-2').innerText = isEN ? 'Current Output (Q)' : 'Текущий выпуск (Q)';
+            document.getElementById('th-3').innerText = isEN ? 'Optimum (MR = MC)' : 'Оптимум (MR = MC)';
+            document.getElementById('th-4').innerText = isEN ? 'Gap / Reserve' : 'Отклонение / Резерв';
+            document.getElementById('td-p').innerText = isEN ? 'Selling Price (P, ₸/unit):' : 'Цена реализации (P, ₸/бут):';
+            document.getElementById('td-mr').innerText = isEN ? 'Marginal Revenue (MR, ₸/unit):' : 'Предельный доход (MR, ₸/шт):';
+            document.getElementById('td-mc').innerText = isEN ? 'Marginal Cost (MC, ₸/unit):' : 'Предельные издержки (MC, ₸/шт):';
+            document.getElementById('td-pi').innerText = isEN ? 'Monthly Net Profit (π):' : 'Чистая прибыль за месяц (π):';
+            document.getElementById('ftr-text').innerText = isEN ? 'Microeconomics • AlmaU • School of Digital Technologies & Economics • 2026' : 'Микроэкономика • AlmaU • Школа цифровых технологий и экономики • 2026';
+
+            recalculate();
+        }
+
         function recalculate() {
-            // Get values
-            const A = parseFloat(chokeInput.value); // Choke price (₸)
-            const B = parseFloat(slopeInput.value); // Demand curve slope
-            const FC = parseFloat(fcInput.value) * 1000000; // Fixed costs in Tenge
-            const VC_base = parseFloat(vcInput.value); // Variable base cost (₸)
-            const beta = parseFloat(betaInput.value); // Capacity bottleneck cost slope
-            const Q_curr = parseFloat(qInput.value); // Current output choice (bottles)
+            const A = parseFloat(chokeInput.value);
+            const B = parseFloat(slopeInput.value);
+            const FC = parseFloat(fcInput.value) * 1000000;
+            const VC_base = parseFloat(vcInput.value);
+            const beta = parseFloat(betaInput.value);
+            const Q_curr = parseFloat(qInput.value);
 
-            // Dynamic sliders text update
-            chokeVal.innerText = A.toLocaleString('ru-RU') + ' ₸';
-            slopeVal.innerText = B.toFixed(3);
-            fcVal.innerText = (FC / 1000000).toFixed(1) + ' млн ₸';
-            vcVal.innerText = VC_base + ' ₸';
-            betaVal.innerText = beta.toFixed(4);
-            qVal.innerText = Q_curr.toLocaleString('ru-RU') + ' шт.';
+            const isEN = lang === 'EN';
+            document.getElementById('choke-val').innerText = A.toLocaleString('ru-RU') + ' ₸';
+            document.getElementById('slope-val').innerText = B.toFixed(3);
+            document.getElementById('fc-val').innerText = (FC / 1000000).toFixed(1) + (isEN ? ' M ₸' : ' млн ₸');
+            document.getElementById('vc-val').innerText = VC_base + ' ₸';
+            document.getElementById('beta-val').innerText = beta.toFixed(4);
+            document.getElementById('q-val').innerText = Q_curr.toLocaleString('ru-RU') + (isEN ? ' pcs' : ' шт.');
 
-            // MATHEMATICAL DERIVATION:
-            // Demand: P(Q) = A - B * Q
-            // Total Revenue: TR(Q) = P(Q) * Q = A * Q - B * Q^2
-            // Marginal Revenue: MR(Q) = dTR/dQ = A - 2B * Q
-            
-            // Total Cost: TC(Q) = FC + VC_base * Q + beta * Q^2
-            // Marginal Cost: MC(Q) = dTC/dQ = VC_base + 2 * beta * Q
-
-            // Optima: MR = MC => A - 2B * Q* = VC_base + 2 * beta * Q*
-            // => Q* * (2B + 2*beta) = A - VC_base
-            // => Q* = (A - VC_base) / (2 * (B + beta))
             const Q_opt = Math.max(0, (A - VC_base) / (2 * (B + beta)));
             const P_opt = Math.max(0, A - B * Q_opt);
-            
             const TR_opt = P_opt * Q_opt;
             const TC_opt = FC + VC_base * Q_opt + beta * Math.pow(Q_opt, 2);
             const profit_opt = TR_opt - TC_opt;
 
-            // Break-even point (BEP) where TR(Q) = TC(Q)
-            // (A * Q - B * Q^2) = FC + VC_base * Q + beta * Q^2
-            // => (B + beta) * Q^2 - (A - VC_base) * Q + FC = 0
-            // Solve quadratic equation: ax^2 + bx + c = 0
             const q_a = B + beta;
             const q_b = -(A - VC_base);
             const q_c = FC;
             const discriminant = Math.pow(q_b, 2) - 4 * q_a * q_c;
-            
             let Q_bep = 0;
             if (discriminant >= 0) {
-                // Focus on lower (starting) break-even limit
                 Q_bep = Math.max(0, (-q_b - Math.sqrt(discriminant)) / (2 * q_a));
             }
 
-            // Current Operating Values
             const P_curr = Math.max(0, A - B * Q_curr);
             const TR_curr = P_curr * Q_curr;
             const TC_curr = FC + VC_base * Q_curr + beta * Math.pow(Q_curr, 2);
@@ -476,301 +515,205 @@
             const MR_opt = A - 2 * B * Q_opt;
             const MC_opt = VC_base + 2 * beta * Q_opt;
 
-            // Update primary KPI Cards
-            optQDisp.innerText = Math.round(Q_opt).toLocaleString('ru-RU') + ' бут.';
-            optPDisp.innerText = formatTenge(P_opt);
-            maxProfitDisp.innerText = formatTenge(profit_opt);
-            bepQDisp.innerText = discriminant >= 0 ? Math.round(Q_bep).toLocaleString('ru-RU') + ' бут.' : 'Недостижимо';
+            const unitSuffix = isEN ? ' pcs' : ' бут.';
+            document.getElementById('opt-q-disp').innerText = Math.round(Q_opt).toLocaleString('ru-RU') + unitSuffix;
+            document.getElementById('opt-p-disp').innerText = formatTenge(P_opt);
+            document.getElementById('max-profit-disp').innerText = formatTenge(profit_opt);
+            document.getElementById('bep-q-disp').innerText = discriminant >= 0 ? Math.round(Q_bep).toLocaleString('ru-RU') + unitSuffix : (isEN ? 'Unreachable' : 'Недостижимо');
 
-            // Operational audit calculations
             const reserveProfit = Math.max(0, profit_opt - profit_curr);
 
-            // Populate table details
-            tblCurrP.innerText = formatTenge(P_curr);
-            tblOptP.innerText = formatTenge(P_opt);
-            tblDiffP.innerHTML = formatDiff(P_curr - P_opt);
+            document.getElementById('tbl-curr-p').innerText = formatTenge(P_curr);
+            document.getElementById('tbl-opt-p').innerText = formatTenge(P_opt);
+            document.getElementById('tbl-diff-p').innerHTML = formatDiff(P_curr - P_opt);
 
-            tblCurrMR.innerText = formatTenge(MR_curr);
-            tblOptMR.innerText = formatTenge(MR_opt);
-            tblDiffMR.innerHTML = formatDiff(MR_curr - MR_opt);
+            document.getElementById('tbl-curr-mr').innerText = formatTenge(MR_curr);
+            document.getElementById('tbl-opt-mr').innerText = formatTenge(MR_opt);
+            document.getElementById('tbl-diff-mr').innerHTML = formatDiff(MR_curr - MR_opt);
 
-            tblCurrMC.innerText = formatTenge(MC_curr);
-            tblOptMC.innerText = formatTenge(MC_opt);
-            tblDiffMC.innerHTML = formatDiff(MC_curr - MC_opt);
+            document.getElementById('tbl-curr-mc').innerText = formatTenge(MC_curr);
+            document.getElementById('tbl-opt-mc').innerText = formatTenge(MC_opt);
+            document.getElementById('tbl-diff-mc').innerHTML = formatDiff(MC_curr - MC_opt);
 
-            tblCurrProfit.innerText = formatTenge(profit_curr);
-            tblOptProfit.innerText = formatTenge(profit_opt);
-            tblDiffProfit.innerHTML = `<span class="text-indigo-600 font-bold">${formatTenge(reserveProfit)}</span>`;
+            document.getElementById('tbl-curr-profit').innerText = formatTenge(profit_curr);
+            document.getElementById('tbl-opt-profit').innerText = formatTenge(profit_opt);
+            document.getElementById('tbl-diff-profit').innerHTML = `<span class="text-indigo-700 font-bold">+${formatTenge(reserveProfit)}</span>`;
 
-            // Verdict and analysis builder
             generateVerdict(Q_curr, Q_opt, MR_curr, MC_curr, profit_curr, reserveProfit, A, VC_base, Q_bep);
-
-            // Render Charts
             drawMarginalChart(A, B, VC_base, beta, Q_curr, Q_opt);
             drawTotalChart(FC, VC_base, beta, A, B, Q_curr, Q_opt, Q_bep);
         }
 
         function formatDiff(val) {
-            if (val > 0.01) return `<span class="text-emerald-600">+${formatTenge(val)}</span>`;
-            if (val < -0.01) return `<span class="text-rose-600">${formatTenge(val)}</span>`;
+            if (val > 0.5) return `<span class="text-emerald-600 font-semibold">+${formatTenge(val)}</span>`;
+            if (val < -0.5) return `<span class="text-rose-600 font-semibold">${formatTenge(val)}</span>`;
             return `<span class="text-slate-400">0 ₸</span>`;
         }
 
-        // Live economic counselor text localized to local MBA experience
         function generateVerdict(Q, Q_opt, MR, MC, profit, reserve, A, VC_base, Q_bep) {
-            let text = "";
+            const isEN = lang === 'EN';
+            const el = document.getElementById('verdict-content');
 
             if (A < VC_base) {
-                text = `<span class="text-rose-600 font-bold">⚠️ Критически неприбыльный продукт!</span> Максимальная цена готовности потребителей (${A} ₸) ниже базовых переменных издержек на сырье (${VC_base} ₸). Никакой объем производства не спасет этот бизнес. Срочно пересмотрите рецептуру или усильте бренд через маркетинг!`;
-                verdictContent.innerHTML = text;
+                el.innerHTML = isEN
+                    ? `<span class="text-rose-600 font-bold">Unprofitable unit economics!</span> Choke price (${A} ₸) is below base variable cost (${VC_base} ₸).`
+                    : `<span class="text-rose-600 font-bold">Убыточная юнит-экономика!</span> Максимальная цена спроса (${A} ₸) ниже переменных затрат (${VC_base} ₸).`;
                 return;
             }
 
             const diff = Q - Q_opt;
-            
+            let text = '';
             if (Math.abs(diff) < 250) {
-                text = `🌟 <strong>Отличный выбор операционного объема!</strong> Вы находитесь в идеальном балансе. На уровне <strong>${Math.round(Q).toLocaleString()} бут/мес</strong> предельный доход практически равен предельным издержкам (MR: ${Math.round(MR)} ₸ ≈ MC: ${Math.round(MC)} ₸). Месячная чистая прибыль максимальна и составляет <strong class="text-emerald-600">${formatTenge(profit)}</strong>.`;
+                text = isEN
+                    ? `<strong>Optimal output reached!</strong> At <strong>${Math.round(Q).toLocaleString()} pcs</strong>, MR (${Math.round(MR)} ₸) ≈ MC (${Math.round(MC)} ₸). Net profit is maximized at <strong class="text-emerald-700">${formatTenge(profit)}</strong>.`
+                    : `<strong>Оптимальный выпуск достигнут!</strong> При <strong>${Math.round(Q).toLocaleString()} шт.</strong> MR (${Math.round(MR)} ₸) ≈ MC (${Math.round(MC)} ₸). Прибыль максимальна: <strong class="text-emerald-700">${formatTenge(profit)}</strong>.`;
             } else if (diff < 0) {
-                text = `📈 <strong>Недопроизводство (Дефицит предложения)!</strong> Ваш текущий выпуск (${Math.round(Q).toLocaleString()} шт.) ниже оптимума. Сейчас <strong>предельный доход превышает предельные издержки (MR: ${Math.round(MR)} ₸ > MC: ${Math.round(MC)} ₸)</strong>. Каждая дополнительная бутылка овсяного молока приносит в кассу больше, чем стоит её производство. <span class="text-amber-600 font-bold">Увеличьте выпуск на ${Math.round(-diff).toLocaleString()} шт.</span>, чтобы дополнительно заработать <strong class="text-indigo-600">${formatTenge(reserve)}</strong>!`;
+                text = isEN
+                    ? `<strong>Underproduction (MR ${Math.round(MR)} ₸ > MC ${Math.round(MC)} ₸):</strong> increase output by <strong class="text-amber-700">${Math.round(-diff).toLocaleString()} pcs</strong> to capture <strong class="text-indigo-700">+${formatTenge(reserve)}</strong> in extra profit.`
+                    : `<strong>Недопроизводство (MR ${Math.round(MR)} ₸ > MC ${Math.round(MC)} ₸):</strong> увеличьте выпуск на <strong class="text-amber-700">${Math.round(-diff).toLocaleString()} шт.</strong>, чтобы дополнительно заработать <strong class="text-indigo-700">+${formatTenge(reserve)}</strong>.`;
             } else {
-                text = `📉 <strong>Перепроизводство (Убывающая предельная отдача)!</strong> Вы вышли за рамки технологического оптимума. Сейчас <strong>предельные издержки превышают предельный доход (MC: ${Math.round(MC)} ₸ > MR: ${Math.round(MR)} ₸)</strong>. Дополнительный выпуск требует переработок, ускоряет амортизацию оборудования и заставляет давать скидки кофейням. <span class="text-rose-600 font-bold">Сократите объем на ${Math.round(diff).toLocaleString()} шт.</span>, чтобы ликвидивать неэффективные затраты и сэкономить <strong class="text-indigo-600">${formatTenge(reserve)}</strong>!`;
+                text = isEN
+                    ? `<strong>Overproduction (MC ${Math.round(MC)} ₸ > MR ${Math.round(MR)} ₸):</strong> cut output by <strong class="text-rose-600">${Math.round(diff).toLocaleString()} pcs</strong> to save <strong class="text-indigo-700">+${formatTenge(reserve)}</strong>.`
+                    : `<strong>Перепроизводство (MC ${Math.round(MC)} ₸ > MR ${Math.round(MR)} ₸):</strong> сократите выпуск на <strong class="text-rose-600">${Math.round(diff).toLocaleString()} шт.</strong>, чтобы вернуть <strong class="text-indigo-700">+${formatTenge(reserve)}</strong> прибыли.`;
             }
 
             if (profit < 0) {
-                text += `<br><span class="text-rose-500 font-bold">🚨 Внимание:</span> Текущая чистая прибыль отрицательна (${formatTenge(profit)}), так как объема производства недостаточно для перекрытия постоянных затрат (FC). Преодолейте порог безубыточности в <strong>${Math.round(Q_bep).toLocaleString()} бут.</strong>`;
+                text += isEN
+                    ? ` <span class="text-rose-600 font-bold">(Below BEP of ${Math.round(Q_bep).toLocaleString()} pcs)</span>`
+                    : ` <span class="text-rose-600 font-bold">(Ниже точки безубыточности ${Math.round(Q_bep).toLocaleString()} бут.)</span>`;
             }
-
-            verdictContent.innerHTML = text;
+            el.innerHTML = text;
         }
 
-        // Beautiful SVG vector charting logic: Marginals
+        function createSvgEl(tag, attrs) {
+            const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+            for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+            return el;
+        }
+
         function drawMarginalChart(A, B, VC_base, beta, Q_curr, Q_opt) {
-            svgMarginal.innerHTML = '';
-            
-            // Scalers
-            const xMaxScale = 30000;
-            const yMaxScale = 2200;
+            const svg = document.getElementById('svg-marginal');
+            svg.innerHTML = '';
 
-            function sx(val) { return 35 + (val / xMaxScale) * 270; }
-            function sy(val) { return 175 - (val / yMaxScale) * 155; }
+            const xMax = 35000;
+            const yMax = Math.max(2200, Math.ceil((A + 200) / 500) * 500);
+            const left = 46, right = 402, top = 20, bottom = 218;
+            const sx = v => left + (v / xMax) * (right - left);
+            const sy = v => bottom - (v / yMax) * (bottom - top);
 
-            // Grid background
-            for (let i = 1; i <= 4; i++) {
-                const yVal = (yMaxScale / 4) * i;
-                const xVal = (xMaxScale / 4) * i;
+            // Grid + Axis Tick Labels
+            for (let i = 0; i <= 4; i++) {
+                const yVal = (yMax / 4) * i;
+                const xVal = (xMax / 4) * i;
 
-                // Horizontal grid lines
-                const lineH = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                lineH.setAttribute("x1", "35"); lineH.setAttribute("y1", sy(yVal));
-                lineH.setAttribute("x2", "305"); lineH.setAttribute("y2", sy(yVal));
-                lineH.setAttribute("stroke", "#e2e8f0");
-                svgMarginal.appendChild(lineH);
+                svg.appendChild(createSvgEl('line', { x1: left, y1: sy(yVal), x2: right, y2: sy(yVal), stroke: '#e2e8f0', 'stroke-width': 1 }));
+                const yTxt = createSvgEl('text', { x: left - 6, y: sy(yVal) + 3, 'text-anchor': 'end', 'font-size': 9, fill: '#64748b', class: 'mono' });
+                yTxt.textContent = Math.round(yVal);
+                svg.appendChild(yTxt);
 
-                // Vertical grid lines
-                const lineV = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                lineV.setAttribute("x1", sx(xVal)); lineV.setAttribute("y1", "20");
-                lineV.setAttribute("x2", sx(xVal)); lineV.setAttribute("y2", "175");
-                lineV.setAttribute("stroke", "#e2e8f0");
-                svgMarginal.appendChild(lineV);
+                svg.appendChild(createSvgEl('line', { x1: sx(xVal), y1: top, x2: sx(xVal), y2: bottom, stroke: '#e2e8f0', 'stroke-width': 1 }));
+                const xTxt = createSvgEl('text', { x: sx(xVal), y: bottom + 13, 'text-anchor': 'middle', 'font-size': 9, fill: '#64748b', class: 'mono' });
+                xTxt.textContent = (xVal / 1000).toFixed(0) + 'k';
+                svg.appendChild(xTxt);
             }
 
-            // Axes lines
-            const axisX = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            axisX.setAttribute("x1", "35"); axisX.setAttribute("y1", "175");
-            axisX.setAttribute("x2", "310"); axisX.setAttribute("y2", "175");
-            axisX.setAttribute("stroke", "#64748b"); axisX.setAttribute("stroke-width", "1.5");
-            svgMarginal.appendChild(axisX);
+            // Axes
+            svg.appendChild(createSvgEl('line', { x1: left, y1: bottom, x2: right, y2: bottom, stroke: '#475569', 'stroke-width': 1.5 }));
+            svg.appendChild(createSvgEl('line', { x1: left, y1: top, x2: left, y2: bottom, stroke: '#475569', 'stroke-width': 1.5 }));
 
-            const axisY = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            axisY.setAttribute("x1", "35"); axisY.setAttribute("y1", "15");
-            axisY.setAttribute("x2", "35"); axisY.setAttribute("y2", "175");
-            axisY.setAttribute("stroke", "#64748b"); axisY.setAttribute("stroke-width", "1.5");
-            svgMarginal.appendChild(axisY);
+            // Demand P(Q)
+            const qZeroP = Math.min(xMax, A / B);
+            svg.appendChild(createSvgEl('line', { x1: sx(0), y1: sy(A), x2: sx(qZeroP), y2: sy(A - B * qZeroP), stroke: '#3b82f6', 'stroke-width': 2.5 }));
 
-            // CURVE 1: Demand Line P = A - B * Q
-            const dLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            dLine.setAttribute("x1", sx(0)); dLine.setAttribute("y1", sy(A));
-            dLine.setAttribute("x2", sx(xMaxScale)); dLine.setAttribute("y2", sy(A - B * xMaxScale));
-            dLine.setAttribute("stroke", "#3b82f6"); dLine.setAttribute("stroke-width", "2");
-            svgMarginal.appendChild(dLine);
+            // MR(Q)
+            const qZeroMR = Math.min(xMax, A / (2 * B));
+            svg.appendChild(createSvgEl('line', { x1: sx(0), y1: sy(A), x2: sx(qZeroMR), y2: sy(A - 2 * B * qZeroMR), stroke: '#4f46e5', 'stroke-width': 2.5 }));
 
-            // CURVE 2: MR = A - 2B * Q
-            const mrLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            mrLine.setAttribute("x1", sx(0)); mrLine.setAttribute("y1", sy(A));
-            mrLine.setAttribute("x2", sx(xMaxScale)); mrLine.setAttribute("y2", sy(A - 2 * B * xMaxScale));
-            mrLine.setAttribute("stroke", "#4f46e5"); mrLine.setAttribute("stroke-width", "2");
-            svgMarginal.appendChild(mrLine);
+            // MC(Q)
+            svg.appendChild(createSvgEl('line', { x1: sx(0), y1: sy(VC_base), x2: sx(xMax), y2: sy(VC_base + 2 * beta * xMax), stroke: '#f43f5e', 'stroke-width': 2.5 }));
 
-            // CURVE 3: MC = VC_base + 2 * beta * Q
-            const mcLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            mcLine.setAttribute("x1", sx(0)); mcLine.setAttribute("y1", sy(VC_base));
-            mcLine.setAttribute("x2", sx(xMaxScale)); mcLine.setAttribute("y2", sy(VC_base + 2 * beta * xMaxScale));
-            mcLine.setAttribute("stroke", "#f43f5e"); mcLine.setAttribute("stroke-width", "2");
-            svgMarginal.appendChild(mcLine);
-
-            // Optimal intersection point (Q_opt)
-            const P_opt = A - B * Q_opt;
+            // Optimal point MR = MC
             const MC_opt = VC_base + 2 * beta * Q_opt;
+            if (Q_opt > 0 && Q_opt <= xMax) {
+                svg.appendChild(createSvgEl('line', { x1: sx(Q_opt), y1: bottom, x2: sx(Q_opt), y2: sy(MC_opt), stroke: '#d97706', 'stroke-width': 1.5, 'stroke-dasharray': '3,3' }));
+                svg.appendChild(createSvgEl('circle', { cx: sx(Q_opt), cy: sy(MC_opt), fill: '#10b981', stroke: '#ffffff', 'stroke-width': 1.5, class: 'pulse-dot' }));
+            }
 
-            // Highlight Optimal output (Vertical dotted line)
-            const optLineV = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            optLineV.setAttribute("x1", sx(Q_opt)); optLineV.setAttribute("y1", sy(0));
-            optLineV.setAttribute("x2", sx(Q_opt)); optLineV.setAttribute("y2", sy(MC_opt));
-            optLineV.setAttribute("stroke", "#d97706"); optLineV.setAttribute("stroke-dasharray", "2,2");
-            svgMarginal.appendChild(optLineV);
+            // Current Q line & dot on Demand
+            svg.appendChild(createSvgEl('line', { x1: sx(Q_curr), y1: top, x2: sx(Q_curr), y2: bottom, stroke: '#10b981', 'stroke-width': 1.5, 'stroke-dasharray': '4,3' }));
+            const pCurr = Math.max(0, A - B * Q_curr);
+            svg.appendChild(createSvgEl('circle', { cx: sx(Q_curr), cy: sy(pCurr), r: 4.5, fill: '#10b981', stroke: '#ffffff', 'stroke-width': 1.5 }));
 
-            // Optimal target point dot
-            const optDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-            optDot.setAttribute("cx", sx(Q_opt)); optDot.setAttribute("cy", sy(MC_opt));
-            optDot.setAttribute("fill", "#10b981");
-            optDot.setAttribute("class", "pulse-dot");
-            svgMarginal.appendChild(optDot);
-
-            // Current Operating Pointer Line
-            const currLineV = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            currLineV.setAttribute("x1", sx(Q_curr)); currLineV.setAttribute("y1", "20");
-            currLineV.setAttribute("x2", sx(Q_curr)); currLineV.setAttribute("y2", "175");
-            currLineV.setAttribute("stroke", "#10b981"); currLineV.setAttribute("stroke-width", "1.5");
-            currLineV.setAttribute("stroke-dasharray", "4,4");
-            svgMarginal.appendChild(currLineV);
-
-            const currDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-            currDot.setAttribute("cx", sx(Q_curr)); currDot.setAttribute("cy", sy(A - B * Q_curr));
-            currDot.setAttribute("r", "4"); currDot.setAttribute("fill", "#10b981");
-            svgMarginal.appendChild(currDot);
-
-            // Text Labels for Axes
-            const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-            yLabel.setAttribute("x", "10"); yLabel.setAttribute("y", "12");
-            yLabel.setAttribute("font-size", "7"); yLabel.setAttribute("fill", "#64748b");
-            yLabel.setAttribute("font-weight", "bold");
-            yLabel.textContent = "Цена / Затраты (₸)";
-            svgMarginal.appendChild(yLabel);
-
-            const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-            xLabel.setAttribute("x", "265"); xLabel.setAttribute("y", "190");
-            xLabel.setAttribute("font-size", "7"); xLabel.setAttribute("fill", "#64748b");
-            xLabel.setAttribute("font-weight", "bold");
-            xLabel.textContent = "Q (Объем, шт)";
-            svgMarginal.appendChild(xLabel);
+            const xLbl = createSvgEl('text', { x: right, y: bottom + 25, 'text-anchor': 'end', 'font-size': 9, fill: '#475569', 'font-weight': 'bold' });
+            xLbl.textContent = lang === 'EN' ? 'Output Q (bottles/mo)' : 'Выпуск Q (бут/мес)';
+            svg.appendChild(xLbl);
         }
 
-        // Beautiful SVG vector charting logic: Totals
         function drawTotalChart(FC, VC_base, beta, A, B, Q_curr, Q_opt, Q_bep) {
-            svgTotal.innerHTML = '';
+            const svg = document.getElementById('svg-total');
+            svg.innerHTML = '';
 
-            const xMaxScale = 30000;
-            // Max scaling dynamic to avoid clipping
-            const yMaxScale = 25000000; // up to 25 million Tenge
+            const xMax = 35000;
+            const yMax = 28000000;
+            const yMin = -8000000;
+            const left = 48, right = 402, top = 20, bottom = 218;
+            const sx = v => left + (v / xMax) * (right - left);
+            const sy = v => bottom - ((v - yMin) / (yMax - yMin)) * (bottom - top);
 
-            function sx(val) { return 45 + (val / xMaxScale) * 260; }
-            function sy(val) { return 175 - (val / yMaxScale) * 155; }
+            // Grid
+            const yTicks = [-5000000, 0, 10000000, 20000000, 28000000];
+            yTicks.forEach(yVal => {
+                svg.appendChild(createSvgEl('line', {
+                    x1: left, y1: sy(yVal), x2: right, y2: sy(yVal),
+                    stroke: yVal === 0 ? '#64748b' : '#e2e8f0',
+                    'stroke-width': yVal === 0 ? 1.5 : 1
+                }));
+                const yTxt = createSvgEl('text', { x: left - 6, y: sy(yVal) + 3, 'text-anchor': 'end', 'font-size': 9, fill: '#64748b', class: 'mono' });
+                yTxt.textContent = (yVal / 1000000).toFixed(0) + 'M';
+                svg.appendChild(yTxt);
+            });
 
-            // Grid background
-            for (let i = 1; i <= 4; i++) {
-                const yVal = (yMaxScale / 4) * i;
-                const xVal = (xMaxScale / 4) * i;
-
-                const lineH = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                lineH.setAttribute("x1", "45"); lineH.setAttribute("y1", sy(yVal));
-                lineH.setAttribute("x2", "305"); lineH.setAttribute("y2", sy(yVal));
-                lineH.setAttribute("stroke", "#e2e8f0");
-                svgTotal.appendChild(lineH);
-
-                const lineV = document.createElementNS("http://www.w3.org/2000/svg", "line");
-                lineV.setAttribute("x1", sx(xVal)); lineV.setAttribute("y1", "20");
-                lineV.setAttribute("x2", sx(xVal)); lineV.setAttribute("y2", "175");
-                lineV.setAttribute("stroke", "#e2e8f0");
-                svgTotal.appendChild(lineV);
+            for (let i = 0; i <= 4; i++) {
+                const xVal = (xMax / 4) * i;
+                svg.appendChild(createSvgEl('line', { x1: sx(xVal), y1: top, x2: sx(xVal), y2: bottom, stroke: '#e2e8f0', 'stroke-width': 1 }));
+                const xTxt = createSvgEl('text', { x: sx(xVal), y: bottom + 13, 'text-anchor': 'middle', 'font-size': 9, fill: '#64748b', class: 'mono' });
+                xTxt.textContent = (xVal / 1000).toFixed(0) + 'k';
+                svg.appendChild(xTxt);
             }
 
-            // X-Axis at zero profit level (visual helper)
-            const zeroProfitLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            zeroProfitLine.setAttribute("x1", "45"); zeroProfitLine.setAttribute("y1", sy(0));
-            zeroProfitLine.setAttribute("x2", "310"); zeroProfitLine.setAttribute("y2", sy(0));
-            zeroProfitLine.setAttribute("stroke", "#94a3b8"); zeroProfitLine.setAttribute("stroke-width", "1");
-            svgTotal.appendChild(zeroProfitLine);
+            svg.appendChild(createSvgEl('line', { x1: left, y1: top, x2: left, y2: bottom, stroke: '#475569', 'stroke-width': 1.5 }));
 
-            // Curve drawing function
-            function buildPath(calcFunc) {
-                let dStr = "";
-                const segments = 40;
-                for (let i = 0; i <= segments; i++) {
-                    const q = (xMaxScale / segments) * i;
-                    const y = calcFunc(q);
-                    const px = sx(q);
-                    const py = sy(y);
-                    if (i === 0) dStr += `M ${px} ${py}`;
-                    else dStr += ` L ${px} ${py}`;
+            function buildPath(fn) {
+                let d = '';
+                for (let i = 0; i <= 50; i++) {
+                    const q = (xMax / 50) * i;
+                    const y = Math.max(yMin, Math.min(yMax, fn(q)));
+                    d += (i === 0 ? 'M ' : ' L ') + `${sx(q)} ${sy(y)}`;
                 }
-                return dStr;
+                return d;
             }
 
-            // TR curve: P*Q = (A - B*Q)*Q
-            const trPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            trPath.setAttribute("d", buildPath(q => (A - B * q) * q));
-            trPath.setAttribute("fill", "none"); trPath.setAttribute("stroke", "#2563eb");
-            trPath.setAttribute("stroke-width", "2");
-            svgTotal.appendChild(trPath);
+            svg.appendChild(createSvgEl('path', { d: buildPath(q => Math.max(0, A - B * q) * q), fill: 'none', stroke: '#2563eb', 'stroke-width': 2.5 }));
+            svg.appendChild(createSvgEl('path', { d: buildPath(q => FC + VC_base * q + beta * q * q), fill: 'none', stroke: '#f97316', 'stroke-width': 2.5 }));
+            svg.appendChild(createSvgEl('path', { d: buildPath(q => (Math.max(0, A - B * q) * q) - (FC + VC_base * q + beta * q * q)), fill: 'none', stroke: '#059669', 'stroke-width': 2.5 }));
 
-            // TC curve: FC + VC_base*Q + beta * Q^2
-            const tcPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            tcPath.setAttribute("d", buildPath(q => FC + VC_base * q + beta * Math.pow(q, 2)));
-            tcPath.setAttribute("fill", "none"); tcPath.setAttribute("stroke", "#ea580c");
-            tcPath.setAttribute("stroke-width", "2");
-            svgTotal.appendChild(tcPath);
-
-            // Profit Curve: TR - TC
-            const profitPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            profitPath.setAttribute("d", buildPath(q => ((A - B * q) * q) - (FC + VC_base * q + beta * Math.pow(q, 2))));
-            profitPath.setAttribute("fill", "none"); profitPath.setAttribute("stroke", "#059669");
-            profitPath.setAttribute("stroke-width", "2.5");
-            svgTotal.appendChild(profitPath);
-
-            // Draw Break-even Point indicator (BEP)
-            if (Q_bep > 0 && Q_bep < xMaxScale) {
-                const bepDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-                bepDot.setAttribute("cx", sx(Q_bep)); bepDot.setAttribute("cy", sy((A - B * Q_bep) * Q_bep));
-                bepDot.setAttribute("r", "4"); bepDot.setAttribute("fill", "#a855f7");
-                svgTotal.appendChild(bepDot);
+            if (Q_bep > 0 && Q_bep < xMax) {
+                const trBep = Math.max(0, A - B * Q_bep) * Q_bep;
+                svg.appendChild(createSvgEl('circle', { cx: sx(Q_bep), cy: sy(trBep), r: 4.5, fill: '#a855f7', stroke: '#ffffff', 'stroke-width': 1.5 }));
             }
 
-            // Optimal point indicator link on TR and profit
-            const optLineV = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            optLineV.setAttribute("x1", sx(Q_opt)); optLineV.setAttribute("y1", "20");
-            optLineV.setAttribute("x2", sx(Q_opt)); optLineV.setAttribute("y2", "175");
-            optLineV.setAttribute("stroke", "#d97706"); optLineV.setAttribute("stroke-dasharray", "2,2");
-            svgTotal.appendChild(optLineV);
+            if (Q_opt > 0 && Q_opt <= xMax) {
+                svg.appendChild(createSvgEl('line', { x1: sx(Q_opt), y1: top, x2: sx(Q_opt), y2: bottom, stroke: '#d97706', 'stroke-width': 1.5, 'stroke-dasharray': '3,3' }));
+            }
 
-            // Current state vertical indicator
-            const currLineV = document.createElementNS("http://www.w3.org/2000/svg", "line");
-            currLineV.setAttribute("x1", sx(Q_curr)); currLineV.setAttribute("y1", "20");
-            currLineV.setAttribute("x2", sx(Q_curr)); currLineV.setAttribute("y2", "175");
-            currLineV.setAttribute("stroke", "#10b981"); currLineV.setAttribute("stroke-width", "1.5");
-            currLineV.setAttribute("stroke-dasharray", "4,4");
-            svgTotal.appendChild(currLineV);
+            svg.appendChild(createSvgEl('line', { x1: sx(Q_curr), y1: top, x2: sx(Q_curr), y2: bottom, stroke: '#10b981', 'stroke-width': 1.5, 'stroke-dasharray': '4,3' }));
 
-            // Labels
-            const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-            yLabel.setAttribute("x", "10"); yLabel.setAttribute("y", "12");
-            yLabel.setAttribute("font-size", "7"); yLabel.setAttribute("fill", "#64748b");
-            yLabel.setAttribute("font-weight", "bold");
-            yLabel.textContent = "Общие итоги (млн ₸)";
-            svgTotal.appendChild(yLabel);
-
-            const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-            xLabel.setAttribute("x", "265"); xLabel.setAttribute("y", "190");
-            xLabel.setAttribute("font-size", "7"); xLabel.setAttribute("fill", "#64748b");
-            xLabel.setAttribute("font-weight", "bold");
-            xLabel.textContent = "Q (Объем, шт)";
-            svgTotal.appendChild(xLabel);
+            const xLbl = createSvgEl('text', { x: right, y: bottom + 25, 'text-anchor': 'end', 'font-size': 9, fill: '#475569', 'font-weight': 'bold' });
+            xLbl.textContent = lang === 'EN' ? 'Output Q (bottles/mo)' : 'Выпуск Q (бут/мес)';
+            svg.appendChild(xLbl);
         }
 
-        // Event listeners block
-        const allInputs = [chokeInput, slopeInput, fcInput, vcInput, betaInput, qInput];
-        allInputs.forEach(inp => inp.addEventListener('input', recalculate));
-
-        // Initial trigger
+        [chokeInput, slopeInput, fcInput, vcInput, betaInput, qInput].forEach(inp => inp.addEventListener('input', recalculate));
         recalculate();
     </script>
 </body>
