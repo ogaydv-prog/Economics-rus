@@ -65,7 +65,7 @@
                     Личный кабинет успеваемости
                 </h2>
                 <p class="text-sm sm:text-base text-slate-400">
-                    Введите ваше полное ФИО для просмотра оценок, баллов РК1, аналитики и комментария преподавателя.
+                    Введите ваше полное ФИО для просмотра оценок, баллов РК1, РК2, рейтинга допуска и комментария преподавателя.
                 </p>
             </div>
 
@@ -95,11 +95,12 @@
                         <h3 id="sr-name" class="text-xl font-extrabold text-white mt-1.5">ФИО Студента</h3>
                     </div>
                     <div class="text-right">
-                        <span class="text-xs text-slate-400 block font-medium">Набранный балл</span>
+                        <span class="text-xs text-slate-400 block font-medium">Набрано до экзамена (из 60)</span>
                         <div class="flex items-center justify-end space-x-2.5 mt-1">
                             <span id="sr-letter" class="text-2xl font-black bg-indigo-600 px-3 py-1 rounded-xl text-white shadow-md">-</span>
                             <span id="sr-total-score" class="text-3xl font-extrabold text-slate-100">0.0</span>
                         </div>
+                        <span id="sr-rd100-subtitle" class="text-[11px] text-indigo-300 font-semibold block mt-1">Рейтинг допуска (100-балльная шкала): 0.0</span>
                     </div>
                 </div>
 
@@ -135,7 +136,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80 flex flex-col items-center">
                             <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                <i class="fa-solid fa-calendar-check"></i> Посещаемость (10%)
+                                <i class="fa-solid fa-calendar-check"></i> Посещаемость (справочно)
                             </span>
                             <div class="relative w-full h-28 flex items-center justify-center">
                                 <canvas id="attendanceBarChart"></canvas>
@@ -145,7 +146,7 @@
 
                         <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80 flex flex-col items-center">
                             <span class="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                <i class="fa-solid fa-bolt"></i> Текущий контроль (25%)
+                                <i class="fa-solid fa-bolt"></i> Текущий контроль
                             </span>
                             <div class="relative w-full h-28 flex items-center justify-center">
                                 <canvas id="activityLineChart"></canvas>
@@ -155,7 +156,7 @@
 
                         <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80 flex flex-col items-center">
                             <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-1">
-                                <i class="fa-solid fa-pen-ruler"></i> Рубежные контроли (25%)
+                                <i class="fa-solid fa-pen-ruler"></i> Рубежные контроли
                             </span>
                             <div class="relative w-full h-28 flex items-center justify-center">
                                 <canvas id="examGaugeChart"></canvas>
@@ -165,7 +166,7 @@
 
                         <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800/80 flex flex-col items-center justify-center relative overflow-hidden">
                             <span class="text-[10px] font-bold text-violet-400 uppercase tracking-wider mb-3 flex items-center gap-1">
-                                <i class="fa-solid fa-circle-nodes"></i> Итоговый балл
+                                <i class="fa-solid fa-circle-nodes"></i> Набрано (из 60)
                             </span>
                             <div class="relative w-24 h-24 flex items-center justify-center">
                                 <svg class="w-full h-full transform -rotate-90">
@@ -174,40 +175,40 @@
                                 </svg>
                                 <div class="absolute inset-0 flex flex-col items-center justify-center">
                                     <span class="text-xl font-black text-white" id="finalCircleLetter">-</span>
-                                    <span class="text-[10px] text-slate-400 font-semibold" id="finalCircleScore">0.0</span>
+                                    <span class="text-[10px] text-slate-400 font-semibold" id="finalCircleScore">0.0 / 60</span>
                                 </div>
                             </div>
-                            <div class="text-[9px] text-violet-300 font-semibold uppercase mt-3 tracking-widest">Максимум: 100</div>
+                            <div class="text-[9px] text-violet-300 font-semibold uppercase mt-3 tracking-wider text-center" id="finalCircleRdText">РД: 0.0 / 100</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 6 Grade breakdown columns (без Активности для гибридного формата) -->
+                <!-- 6 Grade breakdown columns -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 divide-x divide-slate-800 border-b border-slate-800 bg-slate-900/20">
                     <div class="p-3 text-center space-y-1">
                         <h4 class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Посещаемость</h4>
-                        <div class="text-base font-bold text-emerald-400" id="sr-val-attendance">0 / 100</div>
-                        <p class="text-[8px] text-slate-500">Вес: <strong class="text-emerald-400">10%</strong></p>
+                        <div class="text-base font-bold text-emerald-400" id="sr-val-attendance">0%</div>
+                        <p class="text-[8px] text-slate-500">Без учёта в РД</p>
                     </div>
                     <div class="p-3 text-center space-y-1 bg-indigo-950/40">
                         <h4 class="text-[9px] font-semibold text-indigo-300 uppercase tracking-wider">СРСП 1</h4>
                         <div class="text-base font-black text-indigo-400" id="sr-val-ca1">0 / 100</div>
-                        <p class="text-[8px] text-indigo-300 font-bold">Вес: 15%</p>
+                        <p class="text-[8px] text-indigo-300 font-bold">25% от РД</p>
                     </div>
                     <div class="p-3 text-center space-y-1 bg-amber-950/30">
                         <h4 class="text-[9px] font-semibold text-amber-300 uppercase tracking-wider">РК 1</h4>
                         <div class="text-base font-black text-amber-400" id="sr-val-mc1">0 / 100</div>
-                        <p class="text-[8px] text-amber-300 font-bold">Вес: 15%</p>
+                        <p class="text-[8px] text-amber-300 font-bold">25% от РД</p>
                     </div>
                     <div class="p-3 text-center space-y-1">
                         <h4 class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">СРСП 2</h4>
                         <div class="text-base font-bold text-indigo-400" id="sr-val-ca2">0 / 100</div>
-                        <p class="text-[8px] text-slate-500">Вес: <strong class="text-indigo-400">10%</strong></p>
+                        <p class="text-[8px] text-slate-500">25% от РД</p>
                     </div>
                     <div class="p-3 text-center space-y-1">
                         <h4 class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">РК 2</h4>
                         <div class="text-base font-bold text-orange-400" id="sr-val-mc2">0 / 100</div>
-                        <p class="text-[8px] text-slate-500">Вес: <strong class="text-orange-400">10%</strong></p>
+                        <p class="text-[8px] text-slate-500">25% от РД</p>
                     </div>
                     <div class="p-3 text-center space-y-1">
                         <h4 class="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">Экзамен</h4>
@@ -234,9 +235,9 @@
                 <div class="bg-indigo-950/20 px-6 py-4 flex items-start space-x-3">
                     <i class="fa-solid fa-circle-info text-indigo-400 text-lg mt-0.5"></i>
                     <div>
-                        <h5 class="text-xs font-bold text-slate-300">Политика оценивания (Гибридный формат)</h5>
+                        <h5 class="text-xs font-bold text-slate-300">Формула расчёта рейтинга допуска (без учёта посещаемости)</h5>
                         <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                            Формула расчета: Посещаемость (10%) + СРСП1 (15%) + РК1 (15%) + СРСП2 (10%) + РК2 (10%) + Экзамен (40%).
+                            Рейтинг допуска (РД, 100-балльная шкала) = (СРСП1 + РК1 + СРСП2 + РК2) / 4. Набрано до экзамена (макс. 60 баллов) = РД × 0,6.
                         </p>
                     </div>
                 </div>
@@ -330,7 +331,7 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <div class="flex flex-wrap items-center bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5">
                             <button onclick="switchBellMetric('mc1')" id="btn-bell-mc1" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm">
                                 РК 1 (Рубеж)
                             </button>
@@ -340,8 +341,11 @@
                             <button onclick="switchBellMetric('ca2')" id="btn-bell-ca2" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
                                 СРСП 2
                             </button>
+                            <button onclick="switchBellMetric('mc2')" id="btn-bell-mc2" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                                РК 2 (Рубеж)
+                            </button>
                             <button onclick="switchBellMetric('total')" id="btn-bell-total" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
-                                Итоговый балл
+                                РД (100 баллов)
                             </button>
                         </div>
                         <div class="flex items-center space-x-3 text-xs bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-800 font-mono">
@@ -373,19 +377,19 @@
                 </div>
 
                 <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left border-collapse min-w-[960px]">
+                    <table class="w-full text-left border-collapse min-w-[980px]">
                         <thead>
                             <tr class="border-b border-slate-800 bg-slate-900/40 text-slate-400 text-[9px] font-bold uppercase tracking-wider">
                                 <th class="py-3.5 px-2 text-center w-9">№</th>
                                 <th class="py-3.5 px-2">ФИО Студента</th>
-                                <th class="py-3.5 px-1.5 text-center w-16">Пос (10%)</th>
-                                <th class="py-3.5 px-1.5 text-center w-16 bg-indigo-950/30 text-indigo-300">СРСП1 (15%)</th>
-                                <th class="py-3.5 px-1.5 text-center w-16 bg-amber-950/40 text-amber-300">РК1 (15%)</th>
-                                <th class="py-3.5 px-1.5 text-center w-14 bg-sky-950/30 text-sky-300">СРСП2 (10%)</th>
-                                <th class="py-3.5 px-1.5 text-center w-14">РК2 (10%)</th>
+                                <th class="py-3.5 px-1.5 text-center w-16 text-slate-500" title="Справочно, без учёта в РД">Пос (справ.)</th>
+                                <th class="py-3.5 px-1.5 text-center w-16 bg-indigo-950/30 text-indigo-300">СРСП1</th>
+                                <th class="py-3.5 px-1.5 text-center w-16 bg-amber-950/40 text-amber-300">РК1</th>
+                                <th class="py-3.5 px-1.5 text-center w-14 bg-sky-950/30 text-sky-300">СРСП2</th>
+                                <th class="py-3.5 px-1.5 text-center w-14">РК2</th>
                                 <th class="py-3.5 px-1.5 text-center w-14">Экз (40%)</th>
-                                <th class="py-3.5 px-2 text-right w-14 bg-indigo-950/20">Набрано</th>
-                                <th class="py-3.5 px-2 text-center w-12">Оценка</th>
+                                <th class="py-3.5 px-2 text-right w-20 bg-indigo-950/20" title="Набрано до экзамена (из 60) = ((СРСП1+РК1+СРСП2+РК2)/4) * 0.6">Набрано (60)</th>
+                                <th class="py-3.5 px-2 text-center w-12" title="Оценка по 100-балльному РД">Оценка</th>
                                 <th class="py-3.5 px-3 text-left min-w-[200px]">Комментарий к СРСП-1</th>
                                 <th class="py-3.5 px-3 text-left min-w-[230px] bg-sky-950/20 text-sky-300">Комментарий к СРСП-2</th>
                             </tr>
@@ -625,7 +629,7 @@
 
         function saveDatabase() {
             database[currentGroupKey] = students;
-            localStorage.setItem('almau_economics_se_rus_groups_v16', JSON.stringify(database));
+            localStorage.setItem('almau_economics_se_rus_groups_v20', JSON.stringify(database));
         }
 
         function switchGroup(groupKey) {
@@ -652,7 +656,7 @@
 
         function switchBellMetric(metric) {
             currentBellMetric = metric;
-            const metrics = ['mc1', 'ca1', 'ca2', 'total'];
+            const metrics = ['mc1', 'ca1', 'ca2', 'mc2', 'total'];
             metrics.forEach(m => {
                 const btn = document.getElementById(`btn-bell-${m}`);
                 if (!btn) return;
@@ -660,6 +664,7 @@
                     if (m === 'mc1') btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow-sm";
                     else if (m === 'ca1') btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-sm";
                     else if (m === 'ca2') btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-600 text-white shadow-sm";
+                    else if (m === 'mc2') btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-orange-500 text-slate-950 shadow-sm";
                     else btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-violet-600 text-white shadow-sm";
                 } else {
                     btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
@@ -669,16 +674,18 @@
             renderBellCurveChart();
         }
 
-        // Формула расчета для гибридного формата (без активности):
-        // Посещаемость (10%) + СРСП1 (15%) + РК1 (15%) + СРСП2 (10%) + РК2 (10%) + Экзамен (40%)
+        // Рейтинг допуска по 100-балльной шкале Platonus (без учёта посещаемости):
+        // РД100 = (СРСП1 + РК1 + СРСП2 + РК2) / 4
+        function calculateRD100(ca1, mc1, ca2, mc2) {
+            const sum4 = (Number(ca1) || 0) + (Number(mc1) || 0) + (Number(ca2) || 0) + (Number(mc2) || 0);
+            return parseFloat((sum4 / 4).toFixed(1));
+        }
+
+        // Набрано до экзамена (вклад в итоговую оценку, максимум 60 из 100):
+        // Набрано = РД100 * 0.6
         function calculateWeightedScore(att, ca1, mc1, ca2, mc2, exam) {
-            const wAtt = (att || 0) * 0.10;
-            const wCa1 = (ca1 || 0) * 0.15;
-            const wMc1 = (mc1 || 0) * 0.15;
-            const wCa2 = (ca2 || 0) * 0.10;
-            const wMc2 = (mc2 || 0) * 0.10;
-            const wExam = (exam || 0) * 0.40;
-            return parseFloat((wAtt + wCa1 + wMc1 + wCa2 + wMc2 + wExam).toFixed(1));
+            const rd100 = ((Number(ca1) || 0) + (Number(mc1) || 0) + (Number(ca2) || 0) + (Number(mc2) || 0)) / 4;
+            return parseFloat((rd100 * 0.6).toFixed(1));
         }
 
         function getLetterGrade(score) {
@@ -715,12 +722,13 @@
             if (matchedStudent) {
                 notFoundCard.classList.add('hidden');
                 
-                const finalScore = calculateWeightedScore(
+                const rd100 = calculateRD100(matchedStudent.ca1, matchedStudent.mc1, matchedStudent.ca2, matchedStudent.mc2);
+                const earned60 = calculateWeightedScore(
                     matchedStudent.attendance,
                     matchedStudent.ca1, matchedStudent.mc1,
                     matchedStudent.ca2, matchedStudent.mc2, matchedStudent.exam
                 );
-                const gradeInfo = getLetterGrade(finalScore);
+                const gradeInfo = getLetterGrade(rd100);
 
                 document.getElementById('sr-name').textContent = matchedStudent.name;
                 document.getElementById('sr-teacher-comment').textContent = matchedStudent.comment || "Работа не сдана.";
@@ -733,7 +741,9 @@
                 letterBadge.textContent = gradeInfo.letter;
                 letterBadge.className = `text-2xl font-black px-3.5 py-1 rounded-xl text-white shadow-md bg-indigo-600`;
 
-                document.getElementById('sr-total-score').textContent = finalScore;
+                document.getElementById('sr-total-score').textContent = `${earned60.toFixed(1)} / 60`;
+                document.getElementById('sr-rd100-subtitle').textContent = `Рейтинг допуска (100-балльная шкала): ${rd100.toFixed(1)} (${rd100 >= 50 ? 'Допущен к экзамену' : 'Ниже порога допуска 50.0'})`;
+
                 document.getElementById('sr-val-attendance').textContent = `${matchedStudent.attendance || 0}%`;
                 document.getElementById('sr-val-ca1').textContent = `${matchedStudent.ca1 || 0}`;
                 document.getElementById('sr-val-mc1').textContent = `${matchedStudent.mc1 || 0}`;
@@ -749,7 +759,7 @@
                     attWrapper.classList.add('hidden');
                 }
 
-                renderPersonalCharts(matchedStudent, finalScore, gradeInfo.letter);
+                renderPersonalCharts(matchedStudent, earned60, rd100, gradeInfo.letter);
 
                 resultCard.classList.remove('hidden');
                 resultCard.classList.add('fade-enter');
@@ -769,7 +779,7 @@
             if (event.key === 'Enter') searchStudentGrade();
         }
 
-        function renderPersonalCharts(student, total, letter) {
+        function renderPersonalCharts(student, earned60, rd100, letter) {
             if (personalAttChart) personalAttChart.destroy();
             if (personalActChart) personalActChart.destroy();
             if (personalExamChart) personalExamChart.destroy();
@@ -824,7 +834,7 @@
                 data: {
                     labels: ['Средний РК', 'Остаток'],
                     datasets: [{
-                        data: [avgMc, 100 - avgMc],
+                        data: [avgMc, Math.max(0, 100 - avgMc)],
                         backgroundColor: ['rgba(245, 158, 11, 0.9)', 'rgba(30, 41, 59, 0.6)'],
                         borderWidth: 0
                     }]
@@ -838,8 +848,9 @@
 
             const circle = document.getElementById('finalScoreCircle');
             document.getElementById('finalCircleLetter').textContent = letter;
-            document.getElementById('finalCircleScore').textContent = total.toFixed(1);
-            const strokeOffset = 251.2 - (251.2 * total) / 100;
+            document.getElementById('finalCircleScore').textContent = `${earned60.toFixed(1)} / 60`;
+            document.getElementById('finalCircleRdText').textContent = `РД: ${rd100.toFixed(1)} / 100`;
+            const strokeOffset = 251.2 - (251.2 * Math.min(100, Math.max(0, rd100))) / 100;
             circle.style.strokeDashoffset = strokeOffset;
         }
 
@@ -847,14 +858,16 @@
             if (metric === 'mc1') return Number(student.mc1) || 0;
             if (metric === 'ca1') return Number(student.ca1) || 0;
             if (metric === 'ca2') return Number(student.ca2) || 0;
-            return calculateWeightedScore(student.attendance, student.ca1, student.mc1, student.ca2, student.mc2, student.exam);
+            if (metric === 'mc2') return Number(student.mc2) || 0;
+            return calculateRD100(student.ca1, student.mc1, student.ca2, student.mc2);
         }
 
         function getMetricTitle(metric) {
             if (metric === 'mc1') return 'РК 1';
             if (metric === 'ca1') return 'СРСП 1';
             if (metric === 'ca2') return 'СРСП 2';
-            return 'Итогового балла';
+            if (metric === 'mc2') return 'РК 2';
+            return 'РД (100 баллов)';
         }
 
         /* КРИВАЯ НОРМАЛЬНОГО РАСПРЕДЕЛЕНИЯ (ГАУССА) С УЧЁТОМ П. 8.2 РЕГЛАМЕНТА ALMAU (A/A- <= 15%, F/FX <= 15%, ДОПУСК +-5%) */
@@ -1052,11 +1065,12 @@
 
             filtered.forEach(student => {
                 const rowNumber = students.indexOf(student) + 1;
-                const finalScore = calculateWeightedScore(
+                const rd100 = calculateRD100(student.ca1, student.mc1, student.ca2, student.mc2);
+                const earned60 = calculateWeightedScore(
                     student.attendance, student.ca1,
                     student.mc1, student.ca2, student.mc2, student.exam
                 );
-                const gradeInfo = getLetterGrade(finalScore);
+                const gradeInfo = getLetterGrade(rd100);
 
                 const row = document.createElement('tr');
                 row.className = "hover:bg-slate-900/60 transition-colors border-b border-slate-800/40";
@@ -1069,7 +1083,7 @@
                     </td>
                     <td class="py-2.5 px-1 text-center">
                         <button onclick="openAttendanceModal('${student.id}')"
-                            class="px-1.5 py-1 bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg text-emerald-400 text-xs font-bold w-full transition-all flex items-center justify-center gap-1" title="Учет посещаемости (15 оффлайн + 15 онлайн = 30 зан.)">
+                            class="px-1.5 py-1 bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg text-slate-400 text-xs font-bold w-full transition-all flex items-center justify-center gap-1" title="Учет посещаемости (справочно, без учёта в РД)">
                             <span>${student.attendance}%</span>
                             <i class="fa-solid fa-pencil text-[8px] text-slate-500"></i>
                         </button>
@@ -1079,9 +1093,12 @@
                     <td class="py-2.5 px-1 text-center bg-sky-950/30 font-bold text-sky-400 text-xs">${student.ca2 || 0}</td>
                     <td class="py-2.5 px-1 text-center text-orange-300 text-xs">${student.mc2 || 0}</td>
                     <td class="py-2.5 px-1 text-center text-rose-300 text-xs">${student.exam || 0}</td>
-                    <td class="py-2.5 px-2 text-right font-extrabold text-violet-400 bg-indigo-950/10 text-xs">${finalScore}</td>
+                    <td class="py-2.5 px-2 text-right bg-indigo-950/10">
+                        <div class="font-extrabold text-violet-400 text-xs">${earned60.toFixed(1)}</div>
+                        <div class="text-[9px] text-slate-400 font-mono">РД: ${rd100.toFixed(1)}</div>
+                    </td>
                     <td class="py-2.5 px-2 text-center">
-                        <span class="inline-flex items-center justify-center px-2 py-0.5 text-[11px] font-bold rounded-lg border ${gradeInfo.class} w-10">
+                        <span class="inline-flex items-center justify-center px-2 py-0.5 text-[11px] font-bold rounded-lg border ${gradeInfo.class} w-10" title="Оценка по 100-балльному РД (${rd100.toFixed(1)})">
                             ${gradeInfo.letter}
                         </span>
                     </td>
@@ -1306,13 +1323,13 @@
             }
 
             let csvContent = "\uFEFF";
-            csvContent += "№;ФИО Студента;Посещаемость;СРСП 1;РК 1;СРСП 2;РК 2;Экзамен;Итоговый балл;Оценка;Комментарий к СРСП-1;Комментарий к СРСП-2\n";
+            csvContent += "№;ФИО Студента;Посещаемость (справ.);СРСП 1;РК 1;СРСП 2;РК 2;Экзамен;РД (100 б.);Набрано (из 60);Оценка;Комментарий к СРСП-1;Комментарий к СРСП-2\n";
 
             students.forEach((s, index) => {
-                const final = calculateWeightedScore(s.attendance, s.ca1, s.mc1, s.ca2, s.mc2, s.exam);
-                const letter = getLetterGrade(final).letter;
-                csvContent += `${index + 1};"${s.name.replace(/"/g, '""')}";${s.attendance}%;${s.ca1 || 0};${s.mc1 || 0};${s.ca2 || 0};${s.mc2 || 0};${s.exam || 0};${final};${letter};"${(s.comment || '').replace(/"/g, '""')}";"${(s.comment2 || '').replace(/"/g, '""')}"
-`;
+                const rd100 = calculateRD100(s.ca1, s.mc1, s.ca2, s.mc2);
+                const earned60 = calculateWeightedScore(s.attendance, s.ca1, s.mc1, s.ca2, s.mc2, s.exam);
+                const letter = getLetterGrade(rd100).letter;
+                csvContent += `${index + 1};"${s.name.replace(/"/g, '""')}";${s.attendance}%;${s.ca1 || 0};${s.mc1 || 0};${s.ca2 || 0};${s.mc2 || 0};${s.exam || 0};${rd100};${earned60};${letter};"${(s.comment || '').replace(/"/g, '""')}";"${(s.comment2 || '').replace(/"/g, '""')}"\n`;
             });
 
             const groupNameTitle = currentGroupKey === 'g1' ? 'Eko_1362131-35-CH' : 'Eko_1362131-37-CH';
